@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#F5F0E8">
+  <meta name="theme-color" content="#1A1815" media="(prefers-color-scheme:dark)">
+  <title>سياسة الخصوصية | نجاة</title>
+  <meta name="description" content="سياسة خصوصية تطبيق نجاة: مفيش حساب، مفيش إعلانات، مفيش تحليلات، وكل حاجة بتفضل على جهازك.">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* نفس نظام ألوان نجاة، عشان الصفحة تبان جزء من التطبيق */
+    :root{
+      color-scheme:light;
+      --bg-primary:#F5F0E8;
+      --bg-secondary:#EBE4D8;
+      --color-primary:#3D7A5F;
+      --color-accent:#B08D4F;
+      --text-primary:#2C3E35;
+      --text-secondary:#6B7A72;
+      --color-border:#D4C9B8;
+      --btn-primary-bg:#3D7A5F;
+      --btn-primary-text:#FFFFFF;
+      --card:#FFFFFF;
+      --shadow:0 8px 24px rgba(44,62,53,.07);
+      --gold-tint:rgba(176,141,79,.10);
+      --gold-tint-line:rgba(176,141,79,.45);
+      --focus-ring:#5B9BD5;
+      --bg:var(--bg-primary);
+      --ink:var(--text-primary);
+      --soft:var(--text-secondary);
+      --green:var(--color-primary);
+      --gold:var(--color-accent);
+      --line:var(--color-border);
+    }
+    @media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+      color-scheme:dark;
+      --bg-primary:#1A1815;
+      --bg-secondary:#24211D;
+      --color-primary:#5BA88A;
+      --color-accent:#D4AF6A;
+      --text-primary:#EDE8E0;
+      --text-secondary:#A8A095;
+      --color-border:#3A3630;
+      --btn-primary-bg:#5BA88A;
+      --btn-primary-text:#1A1815;
+      --card:#24211D;
+      --shadow:0 8px 24px rgba(0,0,0,.45);
+      --gold-tint:rgba(212,175,106,.12);
+      --gold-tint-line:rgba(212,175,106,.45);
+      --focus-ring:#7AB8E0;
+    }}
+    :root[data-theme=dark]{
+      color-scheme:dark;
+      --bg-primary:#1A1815;
+      --bg-secondary:#24211D;
+      --color-primary:#5BA88A;
+      --color-accent:#D4AF6A;
+      --text-primary:#EDE8E0;
+      --text-secondary:#A8A095;
+      --color-border:#3A3630;
+      --btn-primary-bg:#5BA88A;
+      --btn-primary-text:#1A1815;
+      --card:#24211D;
+      --shadow:0 8px 24px rgba(0,0,0,.45);
+      --gold-tint:rgba(212,175,106,.12);
+      --gold-tint-line:rgba(212,175,106,.45);
+      --focus-ring:#7AB8E0;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;min-width:320px;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.75 Tajawal,sans-serif}
+    a{color:var(--green)}
+    .shell{width:min(680px,100%);margin:auto;padding-inline:16px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:16px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .mark{display:grid;width:44px;height:44px;place-items:center;border-radius:14px;background:var(--btn-primary-bg);color:var(--btn-primary-text);font:25px/1 'Amiri Quran',serif}
+    h1{margin:0;color:var(--green);font-size:27px;line-height:1.1}
+    .tagline{display:block;color:var(--soft);font-size:13px}
+    .back{border:1px solid var(--line);border-radius:12px;padding:9px 13px;background:var(--card);color:var(--ink);font-size:13.5px;text-decoration:none;white-space:nowrap}
+    .back:hover{background:var(--bg-secondary)}
+    main{padding-block:6px 30px}
+    .lead{margin:0 0 16px;padding:16px;border:2px solid var(--gold);border-radius:14px;background:var(--gold-tint);box-shadow:inset 0 0 0 4px var(--bg),inset 0 0 0 5px var(--gold-tint-line);font-size:16px;line-height:1.85}
+    .lead b{color:var(--green)}
+    .updated{margin:0 0 18px;color:var(--soft);font-size:13.5px}
+    h2{margin:26px 0 10px;font-size:21px;line-height:1.4;color:var(--green)}
+    h2:first-of-type{margin-top:6px}
+    .card{margin-bottom:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+    .card p{margin:0 0 10px}
+    .card p:last-child{margin-bottom:0}
+    ul{margin:0;padding-inline-start:20px}
+    li{margin-bottom:7px}
+    li:last-child{margin-bottom:0}
+    .net{padding:12px 0;border-bottom:1px solid var(--line)}
+    .net:first-child{padding-top:0}
+    .net:last-child{padding-bottom:0;border-bottom:0}
+    .net b{display:block;font-size:15.5px;color:var(--ink)}
+    .net .host{display:inline-block;direction:ltr;unicode-bidi:embed;font-size:13px;color:var(--gold);word-break:break-all;margin-bottom:4px}
+    .net p{margin:0;font-size:14.5px;line-height:1.8;color:var(--soft)}
+    .note{padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--bg);font-size:13.5px;line-height:1.8;color:var(--soft)}
+    .note p{margin:0}
+    .en{direction:ltr;text-align:left;font-size:15px;line-height:1.7}
+    .en h2{text-align:left}
+    .en ul{padding-left:20px;padding-right:0}
+    .en code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--gold)}
+    footer{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;padding:18px 16px 30px;border-top:1px solid var(--line);color:var(--soft);font-size:13px}
+    footer a{color:var(--green);text-decoration:none}
+    footer a:hover{text-decoration:underline}
+    @media(max-width:420px){
+      .shell{padding-inline:13px}
+      h1{font-size:24px}
+      h2{font-size:19.5px}
+      .lead{font-size:15px}
+    }
+  </style>
+</head>
+<body>
+  <header class="shell">
+    <div class="brand"><span class="mark" aria-hidden="true">ن</span><div><h1>سياسة الخصوصية</h1><span class="tagline">تطبيق نَجَاة</span></div></div>
+    <a class="back" href="./index.html">رجوع للتطبيق</a>
+  </header>
+
+  <main class="shell">
+    <p class="lead">نجاة تطبيق للقرآن والمواقيت والأذكار. الصفحة دي بتقول ببساطة: إيه اللي بيتخزّن فين، وإيه اللي بيتبعت على النت، وإيه اللي مبيحصلش خالص. <b>مفيش حساب، ومفيش إعلانات، ومفيش تحليلات، ومفيش بيع للبيانات.</b></p>
+    <p class="updated">آخر تحديث: ٣٠ ديسمبر ٢٠٢٦</p>
+
+    <h2>١. الحساب والتسجيل</h2>
+    <div class="card">
+      <p>مفيش حساب ومفيش تسجيل ومفيش كلمة سر. التطبيق بيفتح ويشتغل على طول، ومش بيطلب منك اسم ولا بريد إلكتروني ولا رقم تليفون.</p>
+    </div>
+
+    <h2>٢. الإعلانات والتتبّع</h2>
+    <div class="card">
+      <p>مفيش إعلانات، ومفيش أدوات تحليلات، ومفيش تتبّع للاستخدام، ومفيش معرّفات إعلانية. إحنا مش بنعرف مين فتح التطبيق ولا بيستخدمه إزاي، ومش بنبيع أو بنأجّر أي بيانات لأي حد.</p>
+    </div>
+
+    <h2>٣. اللي بيتخزّن على جهازك</h2>
+    <div class="card">
+      <p>كل حاجة بتخصّك بتتخزّن محليًا على جهازك (التخزين المحلي للمتصفح أو للتطبيق)، ومش بتتبعت لأي سيرفر:</p>
+      <ul>
+        <li>آخر سورة أو صفحة وقفت عندها، والإشارات المرجعية.</li>
+        <li>إعدادات القراءة: القارئ، الخط، حجم الخط، وتنسيق القراءة.</li>
+        <li>الأذكار اللي خلّصتها النهاردة وعدّاد السبحة.</li>
+        <li>إعدادات الأذان والمدينة اللي اخترتها للمواقيت، والمظهر (فاتح أو غامق).</li>
+        <li>نسخة مؤقتة من أسباب النزول لآخر ١٥٠ آية فتحتها، عشان تفتح بسرعة.</li>
+      </ul>
+      <p>مسح بيانات التطبيق (أو مسح بيانات الموقع من المتصفح) بيمسح كل ده نهائيًا. إحنا مش محتفظين بنسخة منه في أي مكان، فمفيش حاجة عندنا تتحذف.</p>
+    </div>
+
+    <h2>٤. المواقيت والموقع</h2>
+    <div class="card">
+      <p>مواقيت الصلاة بتتحسب على جهازك من إحداثيات المدينة اللي تختارها من القائمة، أو من موقعك الحالي لو اخترت كده. الحساب كله بيحصل على الجهاز، والإحداثيات مش بتتبعت لأي جهة.</p>
+      <p>لو اخترت مدينة من القائمة، التطبيق مش بيطلب إذن الموقع أصلًا. ولو استخدمت «موقعي الحالي»، المتصفح أو النظام بيسألك الإذن الأول، ولو رفضت هتفضل المواقيت شغالة بالمدينة المختارة.</p>
+    </div>
+
+    <h2>٥. الأذان والإشعارات</h2>
+    <div class="card">
+      <p>منبّه الأذان وتذكير الأذكار بيتظبطوا على جهازك نفسه. تطبيق أندرويد بيحتاج إذن الإشعارات وإذن المنبّه الدقيق عشان الصوت يطلع في وقته، ولو رفضت الإذن التطبيق هيفضل شغال بس من غير تنبيه.</p>
+      <p>مفيش أي إشعار بيتبعت من سيرفر، ومفيش رسائل تسويقية.</p>
+    </div>
+
+    <h2>٦. الطلبات اللي بتخرج على الإنترنت</h2>
+    <div class="card">
+      <p>التطبيق بيشتغل أوفلاين في القراءة والأذكار والمواقيت. في حاجات محدودة بتتطلب من النت، ودي كلها:</p>
+      <div class="net">
+        <b>ملفات التطبيق نفسه</b>
+        <span class="host">najat-app.surge.sh</span>
+        <p>تحميل صفحات التطبيق ونصوص السور والصور. السيرفر بيشوف عنوان IP بتاعك زي أي موقع، ومش بيعرف مين انت.</p>
+      </div>
+      <div class="net">
+        <b>الخطوط</b>
+        <span class="host">fonts.googleapis.com · fonts.gstatic.com</span>
+        <p>خطوط أميري قرآن وطجوال من خدمة خطوط جوجل. جوجل بتشوف عنوان IP بتاعك ونوع المتصفح حسب سياسة الخصوصية بتاعتها، ومفيش أي بيانات عنك بتبعت مع الطلب.</p>
+      </div>
+      <div class="net">
+        <b>التفسير</b>
+        <span class="host">api.alquran.cloud</span>
+        <p>لما تفتح تفسير آية، بنطلب الآية دي بس (التفسير الميسر). الخدمة بتشوف رقم الآية وعنوان IP بتاعك.</p>
+      </div>
+      <div class="net">
+        <b>أسباب النزول</b>
+        <span class="host">api.quranpedia.net</span>
+        <p>لما تفتح «سبب النزول»، بنطلب الآية دي بس من quranpedia.net، والخدمة بتشوف رقم الآية وعنوان IP بتاعك.</p>
+      </div>
+      <div class="net">
+        <b>التلاوة الصوتية</b>
+        <span class="host">cdn.islamic.network</span>
+        <p>لما تشغّل تلاوة، بنطلب ملف الصوت بتاع الآية والقارئ اللي اخترته. الخدمة بتشوف الملف المطلوب وعنوان IP بتاعك.</p>
+      </div>
+      <div class="net">
+        <b>صوت الأذان</b>
+        <span class="host">najat-app.surge.sh</span>
+        <p>ملف الأذان متضمّن في التطبيق وبيتخدم من نفس الموقع، فمفيش أي خدمة خارجية بتشغّله.</p>
+      </div>
+      <div class="note"><p>الجهات دي بتشوف عنوان IP بتاعك ووقت الطلب، وده اللي بيخلّيها توصّل الملف. كل جهة ليها سياسة خصوصية خاصة بيها، وإحنا مبنبعتلهمش أي حاجة عنك غير الطلب نفسه. مفيش كوكيز من عندنا ولا معرّفات تتبّع.</p></div>
+      <p>في كمان زرار «دوّر عليه على الإنترنت» في شاشة سبب النزول، وده بيفتح بحث جوجل في تاب جديد بس لما انت بتضغط عليه بنفسك.</p>
+    </div>
+
+    <h2>٧. اللي التطبيق مش بيعمله</h2>
+    <div class="card">
+      <ul>
+        <li>مش بيقرأ صورك ولا ملفاتك ولا جهات الاتصال.</li>
+        <li>مش بيبعت رسائل ولا بيعمل مكالمات.</li>
+        <li>مش بيشتغل في الخلفية ولا بيجمع معلومات عن التطبيقات التانية.</li>
+        <li>مش بيبيع ولا بيشارك أي بيانات مع أي جهة لأغراض تسويق أو إعلانات.</li>
+      </ul>
+    </div>
+
+    <h2>٨. الأطفال</h2>
+    <div class="card">
+      <p>مفيش حسابات ولا محتوى مخصص ولا إعلانات، فالتطبيق مناسب لكل الأعمار، ومش بيجمع أي بيانات شخصية من حد، كبير أو صغير.</p>
+    </div>
+
+    <h2>٩. حقوق النصوص والمصادر</h2>
+    <div class="card">
+      <p>نص القرآن الكريم من مشروع تنزيل (Tanzil.net) بترخيص Creative Commons Attribution 3.0، والتفسير والأذكار والأدعية مصادرها مذكورة بالتفصيل جوه التطبيق في شاشة «المصادر والترخيص».</p>
+    </div>
+
+    <h2>١٠. التغييرات على السياسة</h2>
+    <div class="card">
+      <p>لو حصل أي تغيير في طريقة التعامل مع البيانات، الصفحة دي هتتحدّث وتاريخ آخر تحديث فوق هيتغير. مفيش تغيير بيحصل من غير ما يبان هنا.</p>
+    </div>
+
+    <h2>١١. التواصل</h2>
+    <div class="card">
+      <p>لأي سؤال عن الخصوصية أو عن التطبيق، تقدر تكتب على صفحة المشروع على GitHub:</p>
+      <p><a href="https://github.com/kareemzahran742-del/najat/issues" rel="noopener" target="_blank"><span class="host">github.com/kareemzahran742-del/najat/issues</span></a></p>
+    </div>
+
+    <div class="en" lang="en" dir="ltr">
+      <h2>Privacy policy: English summary</h2>
+      <div class="card">
+        <ul>
+          <li>No account, no sign-up, no email, no password.</li>
+          <li>No ads, no analytics, no tracking, no advertising identifiers.</li>
+          <li>Prayer times are computed on your device. Your location never leaves it.</li>
+          <li>Reading position, bookmarks, settings, adhkar progress and reminders are stored in your browser's or app's local storage only.</li>
+          <li>Network requests happen only for: the app's own files (<code>najat-app.surge.sh</code>), web fonts (<code>fonts.googleapis.com</code>, <code>fonts.gstatic.com</code>), tafsir for the verse you open (<code>api.alquran.cloud</code>), reasons of revelation for that verse (<code>api.quranpedia.net</code>), recitation audio (<code>cdn.islamic.network</code>), and the adhan audio, which is served from the app's own domain. Those services see the requested item and your IP address, as any web request does.</li>
+          <li>Nothing is sold or shared with anyone. There are no cookies of our own.</li>
+          <li>Clearing the app's data removes everything stored on the device; there is no copy on our side.</li>
+          <li>Questions: <a href="https://github.com/kareemzahran742-del/najat/issues" rel="noopener" target="_blank">github.com/kareemzahran742-del/najat/issues</a></li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <a href="./index.html">التطبيق</a>
+    <span aria-hidden="true">·</span>
+    <a href="https://tanzil.net" rel="noopener" target="_blank">مشروع تنزيل</a>
+    <span aria-hidden="true">·</span>
+    <a href="https://github.com/kareemzahran742-del/najat" rel="noopener" target="_blank">المشروع على GitHub</a>
+  </footer>
+</body>
+</html>
