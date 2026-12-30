@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    /* ===== نجاة v24: نظام ألوان كريم — الوضع العادي ===== */
+    /* ===== نجاة v32: نظام ألوان كريم — الوضع العادي ===== */
     :root{
       color-scheme:light;
       /* الألوان الأساسية */
@@ -319,7 +319,7 @@
     .menu{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);animation:menu-in .18s ease-out}
     .menu[hidden]{display:none}
     /* الهيدر جوه القائمة: نفس اللوجو والتاريخ اللي فوق في الموقع،
-       عشان القائمة هي أول حاجة بتظهر عند الفتح */
+       بنفس هوية هيدر الموقع */
     .menu-head{position:sticky;top:0;z-index:2;padding:12px 16px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
     .menu-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
     .menu-head .brand{gap:9px}
@@ -345,6 +345,9 @@
     .menu-foot{margin-top:auto;padding-top:12px;text-align:center}
     .menu-foot p{margin:0;color:var(--green);font-size:15px;line-height:1.9}
     .menu-foot button{margin-top:12px;font-size:12.5px;color:var(--soft);border-color:transparent;background:none}
+    .app-version{display:block;margin-top:8px;color:var(--soft);font-size:12px}
+    .site-foot{padding:18px 16px 28px;text-align:center;color:var(--soft);font-size:12.5px}
+    .site-foot a{color:var(--green)}
     body.menu-open{overflow:hidden}
     @keyframes menu-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
     @media(prefers-reduced-motion:reduce){.menu{animation:none}}
@@ -451,6 +454,7 @@
     <button type="button" data-tab="settings" aria-pressed="false">الإعدادات</button>
   </nav>
   <main id="view" class="shell" aria-live="polite"></main>
+  <footer class="shell site-foot"><a href="./privacy.html">سياسة الخصوصية</a> • الإصدار v32</footer>
   <div id="menu" class="menu" hidden role="dialog" aria-modal="true" aria-label="القائمة الرئيسية">
     <div class="menu-head">
       <div class="menu-bar">
@@ -467,6 +471,7 @@
       <div id="menu-grid" class="menu-grid"></div>
       <div class="menu-foot">
         <p>دليلك للقرآن، وأذكارك حصنك، ودعاؤك نجاتك</p>
+        <small class="app-version">الإصدار v32</small>
         <button id="menu-exit" type="button" hidden>إغلاق التطبيق</button>
       </div>
     </div>
@@ -1886,9 +1891,8 @@
     });
     // مدخل احتياطي دايمًا موجود، فأول ضغطة رجوع بتفتح القائمة بدل ما تخرج من التطبيق
     try{history.replaceState(HIST_ARM,"");history.pushState(HIST_ARM,"")}catch(e){}
-    // التطبيق بيفتح على القائمة الرئيسية: مفيش pushState هنا عشان الرجوع الأول
-    // يقفل القائمة ويرجّع آخر تاب، والرجوع اللي بعده يفتحها تاني.
-    setMenu(true);
+    // الموقع بيفتح على المحتوى مباشرة، والقائمة بتفضل مقفولة لحد ما
+    // المستخدم يفتحها من زر القائمة (أو بزر الرجوع، زي ما هو متظبط فوق).
     const root=document.documentElement;
     const savedTheme=storage.get("theme");
     if(savedTheme==="dark"||savedTheme==="light")root.dataset.theme=savedTheme;
