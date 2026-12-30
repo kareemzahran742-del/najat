@@ -4,17 +4,17 @@ const CACHE = "najat-v32";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./privacy.html",
   "./meta.json",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",
-  "./apple-touch-icon.png"
+  "./apple-touch-icon.png",
+  "./privacy.html"
 ];
 // النص الكامل بيتخزن في الخلفية عشان البحث في الآيات يشتغل أوفلاين،
 // من غير ما الصفحة تفك ١.٤ ميجا في أول فتحة.
-const BACKGROUND = ["./quran.json"];
+const BACKGROUND = ["./quran.json", "./audio/adhan.mp3"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(APP_SHELL)));
@@ -27,7 +27,7 @@ self.addEventListener("activate", event => {
       .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
       .then(() => caches.open(CACHE))
-      .then(cache => cache.match("./quran.json").then(hit => hit ? null : Promise.all(BACKGROUND.map(url => cache.add(url).catch(() => {})))))
+      .then(cache => Promise.all(BACKGROUND.map(url => cache.match(url).then(hit => hit ? null : cache.add(url).catch(() => {})))))
   );
 });
 
@@ -40,8 +40,8 @@ self.addEventListener("fetch", event => {
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).then(response => {
-        const copy = response.clone();
         if (url.pathname.endsWith("/") || url.pathname.endsWith("/index.html")) {
+          const copy = response.clone();
           caches.open(CACHE).then(cache => cache.put("./index.html", copy));
         }
         return response;

@@ -243,6 +243,11 @@
     nav button{flex:1;padding-inline:3px;font-size:15px}
     main{min-height:55vh;padding-block:18px 40px}
     h2{margin:0 0 12px;font-size:23px}
+    .place-block{display:flex;flex-direction:column;gap:6px;margin:0 0 20px}
+    .place-block .pick{margin-bottom:0}
+    .place-gps{align-self:flex-start;font-size:13px;line-height:1.25;padding:7px 12px;border-radius:10px;color:var(--soft);background:var(--card);border:1px solid var(--line)}
+    .place-gps[disabled]{opacity:.65}
+    .num-ltr{display:inline-flex;direction:ltr;align-items:baseline;gap:4px}
     .title{text-align:center;color:var(--green);border-block:2px solid var(--gold)}
     .intro{margin:0 0 16px;color:var(--soft)}
     .card,.box{margin-bottom:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
@@ -319,7 +324,7 @@
     .menu{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);animation:menu-in .18s ease-out}
     .menu[hidden]{display:none}
     /* الهيدر جوه القائمة: نفس اللوجو والتاريخ اللي فوق في الموقع،
-       بنفس هوية هيدر الموقع */
+       عشان القائمة هي أول حاجة بتظهر عند الفتح */
     .menu-head{position:sticky;top:0;z-index:2;padding:12px 16px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
     .menu-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
     .menu-head .brand{gap:9px}
@@ -346,8 +351,6 @@
     .menu-foot p{margin:0;color:var(--green);font-size:15px;line-height:1.9}
     .menu-foot button{margin-top:12px;font-size:12.5px;color:var(--soft);border-color:transparent;background:none}
     .app-version{display:block;margin-top:8px;color:var(--soft);font-size:12px}
-    .site-foot{padding:18px 16px 28px;text-align:center;color:var(--soft);font-size:12.5px}
-    .site-foot a{color:var(--green)}
     body.menu-open{overflow:hidden}
     @keyframes menu-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
     @media(prefers-reduced-motion:reduce){.menu{animation:none}}
@@ -412,6 +415,28 @@
     /* ===== سبب النزول ===== */
     .asbab-book{display:block;margin-bottom:2px;color:var(--green);font-size:15px}
     .asbab-p{margin:10px 0 0;white-space:pre-line;font-size:15.5px;line-height:1.95}
+    /* ===== فهرس السور: مستطيلات مرتبة زي كروت الأذكار ===== */
+    .surah-list{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+    .surah-card{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow);text-align:start}
+    .surah-card b{font-size:16.5px;font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .surah-card small{flex:none;margin:0;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--soft);font-size:12.5px;line-height:1.5}
+    .surah-card:hover{background:var(--bg-secondary)}
+    /* ===== بطاقات الأذكار: مستطيلات مرتبة ومسافات متساوية ===== */
+    .adhkar-list{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+    .adhkar-card{display:flex;flex-direction:column;gap:12px;margin:0;padding:14px;border-radius:16px}
+    .adhkar-text{margin:0;padding:16px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg-secondary);font-size:21px;line-height:2.05;text-align:center;overflow-wrap:anywhere}
+    .adhkar-note{margin:0;color:var(--soft);font-size:13px;text-align:center}
+    .adhkar-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
+    .adhkar-actions button{width:100%;min-height:46px;margin:0}
+    /* ===== تذكير الأذكار ===== */
+    .reminder-card{margin-bottom:14px}
+    .reminder-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .reminder-head b{font-size:17px}
+    .reminder-head button{min-width:96px}
+    .reminder-body{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+    .reminder-body select{width:100%}
+    #reminder-next{display:block;margin-top:10px;color:var(--green);font-size:13px}
+    .reminder-note{margin:6px 0 0;font-size:12.5px;color:var(--soft);line-height:1.7}
     /* ===== قائمة خيارات الآية: تظهر لما تضغط على آية ===== */
     .ayah-menu{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45);animation:fade-in .16s ease-out}
     .ayah-menu:focus{outline:none}
@@ -435,6 +460,46 @@
       .menu-ayah{padding:11px 12px}
       .menu-ayah p{font-size:21px}
     }
+    /* ===== شاشة المصادر والترخيص ===== */
+    .src{margin-bottom:12px;padding:15px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+    .src h3{margin:0 0 7px;font-size:17px;line-height:1.5;color:var(--green)}
+    .src p{margin:0 0 7px;font-size:14.5px;line-height:1.8}
+    .src p:last-child{margin-bottom:0}
+    .src .url{display:inline-block;direction:ltr;unicode-bidi:embed;color:var(--gold);word-break:break-all;font-size:13.5px;text-decoration:none}
+    a.url{border-bottom:1px solid var(--gold-tint-line)}
+    .src .src-list{margin:0 0 11px;padding-inline-start:19px;font-size:14.5px;line-height:1.8}
+    .src .src-list li{margin-bottom:5px}
+    .src .src-list li:last-child{margin-bottom:0}
+    .src .lic{margin:9px 0 0;padding:11px 13px;border:1px dashed var(--line);border-radius:12px;background:var(--bg);color:var(--soft);font-size:12px;line-height:1.85;white-space:pre-line;direction:ltr;text-align:left;overflow-wrap:anywhere}
+    .src .src-actions{display:flex;gap:8px;margin-top:11px}
+    .src .src-actions>*{flex:1;min-width:0;text-align:center;text-decoration:none;border:1px solid var(--btn-secondary-border);border-radius:12px;padding:10px 12px;background:var(--btn-secondary-bg);color:var(--btn-secondary-text);font-size:14.5px;line-height:1.5}
+    .src .src-actions>.primary{border-color:var(--btn-primary-border);background:var(--btn-primary-bg);color:var(--btn-primary-text)}
+    /* ===== تذييل الموقع ===== */
+    footer.site-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 10px;width:min(680px,100%);margin:auto;padding:16px 16px 26px;border-top:1px solid var(--line);color:var(--soft);font-size:12.5px}
+    footer.site-foot a,footer.site-foot button{border:0;background:none;padding:0;color:var(--green);font-size:12.5px;text-decoration:none;cursor:pointer}
+    footer.site-foot a:hover,footer.site-foot button:hover{text-decoration:underline}
+    /* ===== قائمة الاختيار =====
+       بديل الـ<select> الأصلي: نفس شكل الحقول والكروت، بتفتح كقائمة تحت العنصر
+       نفسه في الوضعين الفاتح والغامق، وبتتقفل بالضغط برة أو بـEscape. */
+    .pick{display:block;margin-bottom:14px}
+    .pick-label{display:block;margin:0 2px 6px;color:var(--soft);font-size:13.5px}
+    .pick-btn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+    .pick-btn:hover{background:var(--bg-secondary)}
+    .pick-btn:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+    .pick-val{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .pick-caret{flex:none;color:var(--soft);font-size:11px;line-height:1;transition:transform .15s ease}
+    .pick-btn[aria-expanded=true]{border-color:var(--green)}
+    .pick-btn[aria-expanded=true] .pick-caret{transform:rotate(180deg)}
+    .pick-backdrop{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.18);animation:fade-in .12s ease-out}
+    .pick-sheet{position:fixed;z-index:91;max-height:min(62vh,420px);overflow:auto;overscroll-behavior:contain;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow-toast);animation:sheet-in .14s ease-out}
+    .pick-opt{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+    .pick-opt:hover{background:var(--bg-secondary)}
+    .pick-opt:focus-visible{outline:3px solid var(--focus-ring);outline-offset:-2px;background:var(--bg-secondary)}
+    .pick-opt[aria-selected=true]{color:var(--green);font-weight:700;background:var(--gold-tint)}
+    .pick-tick{flex:none;color:var(--green);font-size:15px;line-height:1}
+    .pick-opt[aria-selected=true] .pick-tick::before{content:"✓"}
+    @keyframes sheet-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+    @media(prefers-reduced-motion:reduce){.pick-sheet,.pick-backdrop{animation:none}}
   </style>
 </head>
 <body>
@@ -454,7 +519,15 @@
     <button type="button" data-tab="settings" aria-pressed="false">الإعدادات</button>
   </nav>
   <main id="view" class="shell" aria-live="polite"></main>
-  <footer class="shell site-foot"><a href="./privacy.html">سياسة الخصوصية</a> • الإصدار v32</footer>
+  <footer class="site-foot">
+    <a href="./privacy.html">سياسة الخصوصية</a>
+    <span aria-hidden="true">·</span>
+    <button id="foot-sources" type="button">المصادر والترخيص</button>
+    <span aria-hidden="true">·</span>
+    <a href="https://tanzil.net" rel="noopener" target="_blank">نص القرآن من مشروع تنزيل</a>
+    <span aria-hidden="true">·</span>
+    <span>الإصدار v32</span>
+  </footer>
   <div id="menu" class="menu" hidden role="dialog" aria-modal="true" aria-label="القائمة الرئيسية">
     <div class="menu-head">
       <div class="menu-bar">
@@ -491,13 +564,14 @@
     const preference=(k,d)=>storage.get(k)||d;
 
     let currentRequest=0;
+    let pickerState=null;          // القائمة المفتوحة حاليًا (واحدة بس في نفس الوقت)
     let surahCache=null;
     const player=new Audio();
     const preloadEl=new Audio();preloadEl.preload="auto";   // بيسخّن الآية اللي بعدها بس
     const adhan=new Audio();
     let adhanMessage="";
 
-    function show(...nodes){document.body.classList.remove("mushaf-mode");view.replaceChildren(...nodes)}
+    function show(...nodes){pickerClose(false);document.body.classList.remove("mushaf-mode");view.replaceChildren(...nodes)}
     function stopPlayer(){player.pause();player.removeAttribute("src");player.onplay=player.onpause=player.onended=null}
     function stopAdhan(){if(!adhan.paused)adhan.pause();if(adhan.getAttribute("src"))adhan.currentTime=0;adhanMessage=""}
     function stopAll(){stopPlayer();stopAdhan()}
@@ -638,12 +712,12 @@
       try{surahs=await loadSurahs()}catch{surahs=surahFallback()}
       if(request!==currentRequest)return;
       const search=el("input");search.type="search";search.placeholder="ابحث باسم السورة أو رقمها";
-      const list=el("div");
+      const list=el("div","","surah-list");
       const draw=()=>{
         const q=normalize(search.value);
         const matches=surahs.filter(s=>normalize(s.name).includes(q)||String(s.number)===q||s.englishName?.toLowerCase().includes(q.toLowerCase()));
         list.replaceChildren(...matches.map(s=>{
-          const r=button("",()=>reader(s),"row");
+          const r=button("",()=>reader(s),"surah-card");
           r.append(el("b",`${arabic(s.number)}. ${s.name}`),el("small",`${arabic(s.numberOfAyahs)} آية`));
           return r;
         }));
@@ -830,13 +904,13 @@
       function paint(scroll,instant){
         const key=keyNow();
         const show=pinned!==null?pinned:(isPlaying()?key:null);
-        if(marked!==show){
-          const old=marked?spans.get(marked):null;
-          if(old)old.classList.remove("rec-now");
-          const sp=show?spans.get(show):null;
+        // آية واحدة بس بتتظلل: بنشيل التحديد من كل آيات الصفحة وبعدين نحطه على اللي عايزينه
+        pageBox.querySelectorAll(".rec-now").forEach(sp=>sp.classList.remove("rec-now"));
+        if(show){
+          const sp=spans.get(show);
           if(sp)sp.classList.add("rec-now");
-          marked=show;
         }
+        marked=show;
         const sp=spans.get(key);
         if(scroll&&sp&&sp.scrollIntoView){try{sp.scrollIntoView({block:"center",behavior:instant?"auto":"smooth"})}catch(e){}}
         label.textContent=`التلاوة: ${SURAH_NAMES[rec.s-1]||("سورة "+rec.s)} • آية ${arabic(rec.a)} — صفحة ${arabic(pageOf()+1)}`;
@@ -867,7 +941,9 @@
           spans.set(refKey(ay.s,ay.a),span);
           nodes.push(span);
         }
-        nodes.push(el("div",arabic(i+1)+" / "+arabic(pages.length),"page-no"));
+        const pageNo=el("div","","page-no"),pageNum=el("span","","num-ltr");
+        pageNum.append(el("span",arabic(i+1)),el("span","/"),el("span",arabic(pages.length)));
+        pageNo.append(pageNum);nodes.push(pageNo);
         pageBox.replaceChildren(...nodes);
         const s0=pages[i][0];
         head.replaceChildren(el("b",SURAH_NAMES[s0-1]||""),el("b",juz.length?("الجزء "+arabic(juzFor(juz,s0,pages[i][1]))):""));
@@ -904,6 +980,7 @@
       function goPage(i){
         if(i<0||i>=pages.length)return false;
         const wasPlaying=!player.paused;
+        if(pinned!==null){pinned=null}      // تغيير الصفحة بيسيب التحديد القديم
         rec={s:pages[i][0],a:pages[i][1]};
         return renderPage(i).then(()=>{loadRec();if(wasPlaying)startRec();return true});
       }
@@ -961,10 +1038,13 @@
         if(holdCue&&holdCue.parentNode)holdCue.parentNode.removeChild(holdCue);
         holdCue=null;
         if(holdSpan)holdSpan.classList.remove("rec-hold");
+        holdSpan=null;
+        // أي أثر ضغط قديم على الصفحة بيتشال، عشان ما تفضلش آية مظللة من ضغطة فاتت
+        pageBox.querySelectorAll(".rec-hold").forEach(sp=>sp.classList.remove("rec-hold"));
       }
       function cancelHold(){
         if(holdTimer){clearTimeout(holdTimer);holdTimer=null}
-        holdSpan=null;clearCue();
+        clearCue();
       }
       function startCue(x,y){
         const NS="http://www.w3.org/2000/svg";
@@ -986,6 +1066,7 @@
         const span=e.target.closest?e.target.closest("span[data-s]"):null;
         if(!span)return;
         cancelHold();
+        if(pinned!==null){pinned=null;paint(false)}   // التحديد القديم بيتشال أول ما يبدأ ضغط جديد
         holdSpan=span;holdX=e.clientX;holdY=e.clientY;
         span.classList.add("rec-hold");
         startCue(e.clientX,e.clientY);
@@ -1000,7 +1081,7 @@
           openAyahMenu(s,a,
             ()=>{rec={s,a};loadRec();try{player.currentTime=0}catch(err){}startRec()},
             ()=>mushaf(s,a,null),
-            ()=>{pinned=null;paint(false)},
+            ()=>{if(pinned===refKey(s,a)){pinned=null;paint(false)}},
             (span.firstChild&&span.firstChild.textContent)||span.textContent);
           if(navigator.vibrate){try{navigator.vibrate(20)}catch(err){}}
         },HOLD_MS);
@@ -1299,7 +1380,7 @@
           openAyahMenu(surah.number,ayah.numberInSurah,
             ()=>{index=i;loadAudio();try{player.currentTime=0}catch(e){}startAudio()},
             ()=>reader(surah,ayah.numberInSurah),
-            ()=>{pinned=null;mark(false)},
+            ()=>{if(pinned===i){pinned=null;mark(false)}},
             ayah.text);
         };
         box.append(span);return span;
@@ -1309,14 +1390,12 @@
       const scrollToAyah=()=>{const sp=spans[index];if(sp&&sp.scrollIntoView){try{sp.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}}};
       // تظليل بالباتش: بنشيل القديم ونحط الجديد بس
       const mark=(scroll)=>{
-        // التحديد بس وقت التلاوة أو وقت فتح قائمة الآية
+        // التحديد بس وقت التلاوة أو وقت فتح قائمة الآية — وآية واحدة بس في كل مرة
         const playing=!player.paused&&!!player.getAttribute("src")&&!player.error;
         const show=pinned!==null?pinned:(playing?index:null);
-        if(marked!==show){
-          if(marked!=null&&spans[marked])spans[marked].classList.remove("rec-now");
-          if(show!=null&&spans[show])spans[show].classList.add("rec-now");
-          marked=show;
-        }
+        box.querySelectorAll(".rec-now").forEach(sp=>sp.classList.remove("rec-now"));
+        if(show!=null&&spans[show])spans[show].classList.add("rec-now");
+        marked=show;
         const ay=ayahs[index];
         if(ay)rec={s:surah.number,a:ay.numberInSurah};
         if(bmBtn&&ay)bmBtn.textContent=isBookmarked(surah.number,ay.numberInSurah)?"محفوظ ✓":"حفظ";
@@ -1454,12 +1533,11 @@
     };
     const METHODS={eg:["الهيئة المصرية",19.5,17.5],sa:["أم القرى",18.5,0],mwl:["رابطة العالم الإسلامي",18,17]};
     const PRAYERS={Fajr:"الفجر",Sunrise:"الشروق",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"};
-    const ADHAN_BASE="https://raw.githubusercontent.com/Kiwifu/adhan-mp3/main/";
+    /* الأذان بقى ملف واحد متضمّن في التطبيق نفسه: مفيش تحميل من نت، ومفيش
+       تسجيل مجهول الترخيص. التسجيل: ejaz215 على ويكيميديا كومنز، CC BY 3.0. */
+    const ADHAN_BASE="./audio/";
     const MUEZZINS={
-      basit:["عبد الباسط عبد الصمد","Abdulbasit_Abdusamad_1_-_Egypt_(عبد_الباسط_عبد_الصمد_-_مصر).mp3","Abdulbasit_Abdusamad_6_-_Fajr_Egypt_(عبد_الباسط_عبد_الصمد_-_فجر_مصر).mp3"],
-      nuinaa:["أحمد نعينع","Ahmed_Nuinaa_2_-_Cairo_(أحمد_نعينع_-_القاهرة).mp3","Adhan_Fajr_Cairo_Egypt_(أذان_الفجر_القاهرة_مصر).mp3"],
-      mala:["علي أحمد ملا","Ali_Ibn_Ahmad_Mala_1_-_Al_Haram_Al_Maki_(علي_بن_أحمد_ملا_-_الحرم_المكي).mp3","Adhan_Fajr_Al_Haram_Al_Maki_(أذان_الفجر_الحرم_المكي).mp3"],
-      madani:["الحرم المدني","Adhan_Al_Haram_Al_Madani_-_Al_Madinah_1_(أذان_الحرم_المدني_-_المدينة_المنورة).mp3","Adhan_Fajr_Al_Haram_Al_Madani_(أذان_الفجر_الحرم_المدني).mp3"]
+      adhan:["الأذان","adhan.mp3","adhan.mp3"]
     };
     const readJSON=(k,d)=>{try{return JSON.parse(storage.get(k))??d}catch{return d}};
     const writeJSON=(k,v)=>storage.set(k,JSON.stringify(v));
@@ -1504,12 +1582,101 @@
       try{isRamadan=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{month:"numeric"}).format(date)==="9"}catch{}
       return{Fajr:format(noon-angle(fajrAngle)),Sunrise:format(noon-angle(.833)),Dhuhr:format(noon),Asr:format(noon+angle(-asrAngle)),Maghrib:format(sunset),Isha:format(ishaAngle?noon+angle(ishaAngle):sunset+(isRamadan?2:1.5))};
     }
-    function selectControl(label,value,options,onChange){
-      const labelEl=el("label",label),select=el("select");
-      options.forEach(([v,n])=>{const o=el("option",n);o.value=v;select.append(o)});
-      select.value=value;select.onchange=()=>onChange(select.value);labelEl.append(select);return labelEl;
+    /* ===== قائمة الاختيار: كل الاختيارات في التطبيق بقت بتمر من هنا =====
+       بترجع نفس الشكل اللي selectControl كان بيرجّعه، فكل الأماكن اللي بتنادي
+       عليها بتفضل زي ما هي، وكل مفتاح محفوظ ونفس الهاندلر بيتنادوا زي الأول. */
+    function pickName(options,value){
+      const hit=options.find(([v])=>String(v)===String(value));
+      return hit?hit[1]:(options[0]?options[0][1]:"");
     }
-    function muezzinOf(key){return MUEZZINS[key]||MUEZZINS.basit}
+    function pickerClose(focusBack){
+      if(!pickerState)return;
+      const st=pickerState;pickerState=null;
+      st.sheet.remove();st.backdrop.remove();
+      st.btn.setAttribute("aria-expanded","false");
+      document.removeEventListener("keydown",st.onKey,true);
+      removeEventListener("scroll",st.onScroll,true);
+      removeEventListener("resize",st.onResize);
+      if(focusBack!==false){try{st.btn.focus({preventScroll:true})}catch(e){}}
+    }
+    function pickerOpen(btn,label,options,value,onPick){
+      pickerClose(false);
+      const backdrop=el("div","","pick-backdrop");
+      const sheet=el("div","","pick-sheet");
+      sheet.setAttribute("role","listbox");
+      sheet.setAttribute("aria-label",label||"اختيار");
+      const items=options.map(([v,n])=>{
+        const o=el("button","","pick-opt");
+        o.type="button";
+        o.setAttribute("role","option");
+        o.setAttribute("aria-selected",String(String(v)===String(value)));
+        o.tabIndex=-1;
+        o.dataset.v=v;
+        o.append(el("span",n),el("span","","pick-tick"));
+        o.onclick=()=>{pickerClose(true);onPick(v)};
+        sheet.append(o);
+        return o;
+      });
+      document.body.append(backdrop,sheet);
+      const place=()=>{
+        const r=btn.getBoundingClientRect();
+        const vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;
+        const w=Math.max(Math.min(r.width,vw-16),180);
+        sheet.style.width=w+"px";
+        sheet.style.left=Math.max(8,Math.min(r.left,vw-w-8))+"px";
+        const h=sheet.offsetHeight;
+        const below=r.bottom+6,above=r.top-h-6;
+        sheet.style.top=(below+h<=vh-8||above<8?Math.min(below,vh-h-8):above)+"px";
+      };
+      place();
+      const onKey=e=>{
+        const i=items.indexOf(document.activeElement);
+        if(e.key==="Escape"){e.preventDefault();pickerClose(true);return}
+        if(e.key==="Tab"){pickerClose(false);return}
+        if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+          e.preventDefault();
+          const d=e.key==="ArrowDown"?1:-1;
+          (items[(i<0?0:(i+d+items.length)%items.length)]||items[0]).focus();
+          return;
+        }
+        if(e.key==="Home"){e.preventDefault();items[0].focus();return}
+        if(e.key==="End"){e.preventDefault();items[items.length-1].focus()}
+      };
+      const onScroll=e=>{if(!sheet.contains(e.target))pickerClose(false)};
+      const onResize=()=>pickerClose(false);
+      backdrop.onclick=()=>pickerClose(true);
+      btn.setAttribute("aria-expanded","true");
+      pickerState={sheet,backdrop,btn,onKey,onScroll,onResize};
+      document.addEventListener("keydown",onKey,true);
+      addEventListener("scroll",onScroll,true);
+      addEventListener("resize",onResize);
+      const sel=items.find(o=>o.getAttribute("aria-selected")==="true")||items[0];
+      try{sel.focus({preventScroll:true})}catch(e){sel.focus()}
+    }
+    function pickerField(label,options,value,onChange,opts){
+      opts=opts||{};
+      let current=value;
+      const box=el("div","","pick");
+      if(!opts.hideLabel)box.append(el("span",label,"pick-label"));
+      const btn=el("button","","pick-btn");
+      btn.type="button";
+      btn.setAttribute("aria-haspopup","listbox");
+      btn.setAttribute("aria-expanded","false");
+      if(opts.hideLabel)btn.setAttribute("aria-label",label);
+      const val=el("span",pickName(options,current),"pick-val");
+      const caret=el("span","▾","pick-caret");caret.setAttribute("aria-hidden","true");
+      btn.append(val,caret);
+      btn.onclick=()=>{
+        if(pickerState&&pickerState.btn===btn){pickerClose(true);return}
+        pickerOpen(btn,label,options,current,v=>{
+          current=v;val.textContent=pickName(options,v);onChange(v);
+        });
+      };
+      box.append(btn);
+      return box;
+    }
+    function selectControl(label,value,options,onChange){return pickerField(label,options,value,onChange)}
+    function muezzinOf(key){return MUEZZINS[key]||MUEZZINS.adhan}
     function playAdhan(isFajr){
       const key=isFajr?readJSON("muezzinFajr",readJSON("muezzin","basit")):readJSON("muezzin","basit");
       const m=muezzinOf(key);
@@ -1538,7 +1705,8 @@
       const wrap=el("div");wrap.id="prayer";
       const cityOptions=Object.entries(CITIES).map(([k,v])=>[k,v[0]]);
       if(!geo.city)cityOptions.push(["gps","موقعي الحالي"]);
-      wrap.append(selectControl("المدينة",geo.city||"gps",cityOptions,v=>{
+      const placeBlock=el("div","","place-block");
+      placeBlock.append(selectControl("المدينة",geo.city||"gps",cityOptions,v=>{
         if(v==="gps")return;
         geo={city:v};writeJSON("location",geo);prayer();
       }));
@@ -1548,7 +1716,7 @@
         navigator.geolocation.getCurrentPosition(p=>{
           geo={lat:p.coords.latitude,lng:p.coords.longitude,method};writeJSON("location",geo);prayer();
         },()=>prayer("تعذر تحديد الموقع. اختر مدينة من القائمة."),{timeout:10000,maximumAge:300000});
-      });wrap.append(gps);
+      });gps.className="place-gps";placeBlock.append(gps);wrap.append(placeBlock);
       if(!geo.city){
         wrap.append(selectControl("طريقة الحساب",method,Object.entries(METHODS).map(([k,v])=>[k,v[0]]),v=>{
           geo.method=v;writeJSON("location",geo);prayer();
@@ -1577,14 +1745,7 @@
         }
         prayer();
       },"primary");
-      const savedMuezzin=readJSON("muezzin","basit"),muezzin=MUEZZINS[savedMuezzin]?savedMuezzin:"basit";
-      wrap.append(selectControl("المؤذن",muezzin,Object.entries(MUEZZINS).map(([k,v])=>[k,v[0]]),v=>{
-        writeJSON("muezzin",v);stopAdhan();prayer();
-      }));
-      const savedFajr=readJSON("muezzinFajr",muezzin),fajrKey=MUEZZINS[savedFajr]?savedFajr:muezzin;
-      wrap.append(selectControl("أذان الفجر",fajrKey,Object.entries(MUEZZINS).map(([k,v])=>[k,v[0]]),v=>{
-        writeJSON("muezzinFajr",v);stopAdhan();prayer();
-      }));
+      wrap.append(el("p","الأذان: تسجيل واحد بيشتغل لكل الصلوات والفجر، ومتضمّن في التطبيق نفسه فمش محتاج نت. التسجيل لـ ejaz215 على ويكيميديا كومنز، بترخيص CC BY 3.0.","muted"));
       wrap.append(adhan.paused?button("تشغيل الأذان",()=>playAdhan(false)):button("إيقاف الأذان",()=>stopAdhan()),auto,
         el("p",adhanMessage),el("small","الأذان التلقائي يعمل أثناء بقاء الصفحة مفتوحة. قد تحتاج الضغط مرة للسماح بصوت المتصفح."));
       show(wrap);
@@ -1671,13 +1832,17 @@
     function counterCard(text,key,max,note,prefix,opts){
       opts=opts||{};
       max=max||1;
-      const box=el("div","","card"),state={value:readJSON(key,0)};
+      const box=el("div","","card adhkar-card"),state={value:readJSON(key,0)};
       if(typeof state.value!=="number"||!isFinite(state.value)||state.value<0)state.value=0;
       if(state.value>max)state.value=max;
       let done=state.value>=max,timer=null;
       const counter=button("",tap),reset=button("إعادة",()=>start());
       function draw(){
-        counter.textContent=done?"اكتمل "+arabic(max)+" / "+arabic(max):(prefix||"")+arabic(state.value)+" / "+arabic(max);
+        counter.textContent="";
+        if(done)counter.append("اكتمل ");else if(prefix)counter.append(prefix);
+        const num=el("span","","num-ltr");
+        num.append(el("span",done?arabic(max):arabic(state.value)),el("span","/"),el("span",arabic(max)));
+        counter.append(num);
         counter.setAttribute("aria-pressed",done?"true":"false");
         counter.setAttribute("aria-label",done?"اكتمل الذكر":"عدّاد الذكر");
       }
@@ -1695,25 +1860,148 @@
         clearTimeout(timer);done=false;state.value=0;writeJSON(key,0);draw();
       }
       counter.className="primary";draw();
-      box.append(el("p",text,"dhikr"));
-      if(note)box.append(el("small",note));
-      const actions=el("div","","counter-actions");actions.append(counter,reset);box.append(actions);
+      box.append(el("p",text,"dhikr adhkar-text"));
+      if(note)box.append(el("small",note,"adhkar-note"));
+      const actions=el("div","","counter-actions adhkar-actions");actions.append(counter,reset);box.append(actions);
       return {box,done:()=>done,reset:start};
     }
-    function categoriesView(data,title,intro,onPick){
-      const rows=(data.categories||[]).map(c=>{
-        const r=button("",()=>onPick(c),"row");
-        r.append(el("b",c.title),el("small",arabic((c.items||[]).length)+" ذكر"));
+    /* ===== تذكير الأذكار: كل مدة يطلع ذكر مختلف ===== */
+    let reminderData=null;
+    function reminderState(){
+      const s=readJSON("adhkarReminder",null);
+      const base={on:false,minutes:30,last:null,next:0};
+      return (s&&typeof s==="object")?Object.assign(base,s):base;
+    }
+    function saveReminderState(s){writeJSON("adhkarReminder",s);refreshReminderCard()}
+    function refreshReminderCard(){
+      const out=document.getElementById("reminder-next");
+      if(!out)return;
+      const s=reminderState();
+      if(!s.on){out.textContent="التذكير مقفول.";return}
+      const left=Math.max(0,s.next-Date.now());
+      if(left<=1000){out.textContent="التذكير جاي دلوقتي…";return}
+      out.textContent="التذكير الجاي بعد "+arabic(Math.max(1,Math.ceil(left/60000)))+" دقيقة.";
+    }
+    async function reminderPick(){
+      if(!reminderData){try{reminderData=await loadAdhkar()}catch(e){reminderData={categories:[]}}}
+      const all=[];
+      (reminderData.categories||[]).forEach(c=>(c.items||[]).forEach(it=>{if(it&&it.text)all.push(it.text)}));
+      if(!all.length)return null;
+      const s=reminderState();
+      let i=Math.floor(Math.random()*all.length);
+      if(all.length>1&&i===s.last)i=(i+1)%all.length;      // ذكر مختلف عن اللي قبله
+      s.last=i;writeJSON("adhkarReminder",s);
+      return all[i];
+    }
+    function showReminderToast(text){
+      const old=document.getElementById("reminder-toast");if(old)old.remove();
+      const box=el("div","","adhkar-toast");
+      box.id="reminder-toast";box.setAttribute("role","status");
+      box.append(el("b","ذكر الساعة"));
+      box.append(el("span",text.length>230?text.slice(0,230)+"…":text));
+      box.append(el("span","اضغط للإغلاق","toast-hint"));
+      box.onclick=()=>box.remove();
+      document.body.append(box);
+      setTimeout(()=>{try{box.remove()}catch(e){}},20000);
+    }
+    async function fireAdhkarReminder(){
+      const text=await reminderPick();
+      if(!text)return;
+      showReminderToast(text);
+      if(document.hidden&&"Notification" in window&&Notification.permission==="granted"){
+        try{new Notification("نجاة — ذكر",{body:text.length>180?text.slice(0,180)+"…":text,icon:"./icon-192.png",badge:"./icon-192.png",tag:"adhkar-reminder"})}catch(e){}
+      }
+    }
+    function reminderTick(){
+      const s=reminderState();
+      if(!s.on)return;
+      const now=Date.now();
+      if(!s.next){s.next=now+s.minutes*60000;writeJSON("adhkarReminder",s)}
+      if(now>=s.next){
+        s.next=now+s.minutes*60000;writeJSON("adhkarReminder",s);
+        fireAdhkarReminder();
+      }
+      refreshReminderCard();
+    }
+    function askNotify(){
+      if(!("Notification" in window))return;
+      if(Notification.permission==="default"){try{Notification.requestPermission()}catch(e){}}
+    }
+    function registerPeriodic(minutes){
+      if(!("serviceWorker" in navigator))return;
+      navigator.serviceWorker.ready.then(reg=>{
+        if("periodicSync" in reg){
+          try{reg.periodicSync.register("adhkar",{minInterval:Math.max(15,minutes)*60000}).catch(()=>{})}catch(e){}
+        }
+      }).catch(()=>{});
+    }
+    function reminderCard(){
+      const s=reminderState();
+      const card=el("div","","card reminder-card");
+      const head=el("div","","reminder-head");
+      const toggle=button(s.on?"مفعّل":"مقفول",()=>{
+        const st=reminderState();
+        st.on=!st.on;
+        if(st.on){st.next=Date.now()+st.minutes*60000;askNotify();registerPeriodic(st.minutes)}
+        saveReminderState(st);
+        toggle.textContent=st.on?"مفعّل":"مقفول";
+        toggle.setAttribute("aria-pressed",String(st.on));
+      },s.on?"primary":"");
+      toggle.setAttribute("aria-pressed",String(s.on));
+      head.append(el("b","تذكير الأذكار"),toggle);
+      const body=el("div","","reminder-body");
+      const minutes=[[5,"كل ٥ دقائق"],[10,"كل ١٠ دقائق"],[15,"كل ١٥ دقيقة"],[30,"كل ٣٠ دقيقة"],[60,"كل ساعة"],[120,"كل ساعتين"]];
+      body.append(pickerField("مدة التذكير",minutes,String(s.minutes),v=>{
+        const st=reminderState();
+        st.minutes=Number(v)||30;
+        st.next=Date.now()+st.minutes*60000;
+        saveReminderState(st);
+        if(st.on)registerPeriodic(st.minutes);
+      },{hideLabel:true}));
+      const next=el("small","","");
+      next.id="reminder-next";
+      card.append(head,body,next,el("p","ذكر مختلف كل مرة، جوه التطبيق. ولو التطبيق في الخلفية بيوصلك إشعار (لازم تسمح بالإشعارات).","reminder-note"));
+      return card;
+    }
+    if(!window.__najatReminder){
+      window.__najatReminder=true;
+      setInterval(reminderTick,20000);
+      addEventListener("visibilitychange",()=>{if(!document.hidden)refreshReminderCard()});
+    }
+
+    // أسماء الأقسام الطويلة بتصغر خطها لحد ما تدخل في سطر واحد، عشان كل الكروت تفضل بنفس الارتفاع
+    function fitCardNames(root){
+      const fit=()=>{
+        [...root.querySelectorAll(".surah-card b")].forEach(b=>{
+          b.style.fontSize="";
+          let fs=parseFloat(getComputedStyle(b).fontSize)||16.5,guard=0;
+          while(b.scrollWidth>b.clientWidth+0.5&&fs>12&&guard++<20){fs-=0.5;b.style.fontSize=fs+"px"}
+        });
+      };
+      fit();
+      if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+    }
+    function categoriesView(data,title,intro,onPick,unit){
+      const word=unit||"ذكر";
+      const list=el("div","","surah-list cat-list");
+      list.append(...(data.categories||[]).map(c=>{
+        const r=button("",()=>onPick(c),"surah-card");
+        const name=el("b",c.title);
+        name.title=c.title;
+        r.append(name,el("small",arabic((c.items||[]).length)+" "+word));
         return r;
-      });
-      return [el("h2",title),el("p",intro,"intro"),...rows];
+      }));
+      setTimeout(()=>fitCardNames(list),0);
+      return [el("h2",title),el("p",intro,"intro"),list];
     }
     function categoryItemsView(cat,onBack,prefix,onRoundEnd){
       const items=cat.items||[];
       const cards=items.map((it,i)=>counterCard(it.text,prefix+cat.id+"_"+i,it.repeat||1,"","",onRoundEnd?{onDone:check}:{autoReset:true}));
       const nodes=[el("h2",cat.title)];
       if(cat.note)nodes.push(el("p",cat.note,"intro"));
-      nodes.push(...cards.map(c=>c.box),button("رجوع",onBack,"primary"));
+      const list=el("div","","adhkar-list");
+      list.append(...cards.map(c=>c.box));
+      nodes.push(list,button("رجوع",onBack,"primary"));
       function allDone(){return cards.length>0&&cards.every(c=>c.done())}
       function check(){if(allDone())newRound()}
       function newRound(){
@@ -1730,10 +2018,11 @@
       let data;
       try{data=await loadAdhkar()}catch{data={categories:[]}}
       if(request!==currentRequest)return;
-      show(...categoriesView(data,"الأذكار","اختار القسم اللي عايزه. العدادات بتتحفظ على جهازك.",c=>{
+      show(reminderCard(),...categoriesView(data,"الأذكار","اختار القسم اللي عايزه. العدادات بتتحفظ على جهازك.",c=>{
         ++currentRequest;stopAll();
         show(...categoryItemsView(c,()=>adhkar(),"adhv2_",adhkarDoneToast));
       }));
+      refreshReminderCard();
     }
     async function dua(){
       const request=++currentRequest;stopAll();
@@ -1744,7 +2033,7 @@
       show(...categoriesView(data,"الأدعية","أدعية مأثورة مقسمة بالموضوع.",c=>{
         ++currentRequest;stopAll();
         show(...categoryItemsView(c,()=>dua(),"dua_"));
-      }));
+      },"دعاء"));
     }
     let reciters=null;
     // خطوط إضافية بتتحمّل بس لو اخترتها، مش مع أول فتحة
@@ -1805,11 +2094,11 @@
       copyAppLink();
     }
     function settingsSelect(label,key,fallback,options){
-      const wrap=el("label",label),select=el("select");
-      options.forEach(([v,n])=>{const o=el("option",n);o.value=v;select.append(o)});
-      select.value=preference(key,fallback);
-      select.onchange=()=>{storage.set(key,select.value);if(key==="font")ensureFont(select.value);applyFont()};
-      wrap.append(select);return wrap;
+      return pickerField(label,options,preference(key,fallback),v=>{
+        storage.set(key,v);
+        if(key==="font")ensureFont(v);
+        applyFont();
+      });
     }
     async function settings(){
       ++currentRequest;stopAll();
@@ -1827,10 +2116,90 @@
         settingsSelect("تنسيق القراءة","layout","flow",[["flow","متصل"],["lines","كل آية في سطر"],["mushaf","مصحف — صفحة صفحة"]]),
         sample,
         el("h2","مشاركة التطبيق","share-head"),
-        shareCard);
+        shareCard,
+        el("h2","المصادر والترخيص","share-head"),
+        srcSummary());
     }
 
-    const tabs={quran,prayer,adhkar,dua,settings};
+    /* ===== المصادر والترخيص =====
+       إشعار تنزيل الكامل مطلوب مع أي نسخة من النص، فمكتوب هنا زي ما هو. */
+    const TANZIL_NOTICE="Tanzil Quran Text\nCopyright (C) 2007-2021 Tanzil Project\nLicense: Creative Commons Attribution 3.0\n\nThis copy of the Quran text is carefully produced, highly verified and continuously monitored by a group of specialists in Tanzil Project.\n\nTERMS OF USE:\n- Permission is granted to copy and distribute verbatim copies of this text, but CHANGING IT IS NOT ALLOWED.\n- This Quran text can be used in any website or application, provided that its source (Tanzil Project) is clearly indicated, and a link is made to tanzil.net to enable users to keep track of changes.\n- This copyright notice shall be included in all verbatim copies of the text, and shall be reproduced appropriately in all files derived from or containing substantial portion of this text.\n\nPlease check updates at: https://tanzil.net/updates/";
+    function linkEl(text,url){const a=el("a",text,"url");a.href=url;a.rel="noopener";a.target="_blank";return a}
+    function privacyLink(){const a=el("a","سياسة الخصوصية","");a.href="./privacy.html";return a}
+    function srcBlock(title,lines){
+      const box=el("div","","src");
+      box.append(el("h3",title));
+      lines.forEach(line=>{
+        if(typeof line==="string"){box.append(el("p",line));return}
+        if(line.lic){box.append(el("div",line.lic,"lic"));return}
+        const p=el("p");
+        if(line.text)p.append(document.createTextNode(line.text));
+        if(line.url)p.append(linkEl(line.urlText||line.url,line.url));
+        box.append(p);
+      });
+      return box;
+    }
+    function srcSummary(){
+      const box=el("div","","src");
+      box.append(el("h3","مصادر النصوص"));
+      const list=el("ul","","src-list");
+      const lic=el("span","CC BY 3.0");lic.dir="ltr";lic.style.whiteSpace="nowrap";
+      const first=el("li");first.append(document.createTextNode("نص القرآن: مشروع تنزيل (tanzil.net)، بترخيص "),lic);
+      list.append(first,
+        el("li","التفسير: التفسير الميسر عبر alquran.cloud."),
+        el("li","الأذكار والأدعية: hisnmuslim.com."));
+      box.append(list);
+      const acts=el("div","","src-actions");
+      acts.append(button("المصادر والترخيص",()=>sources(),"primary"),privacyLink());
+      box.append(acts);
+      return box;
+    }
+    function sources(){
+      ++currentRequest;stopAll();scrollTo(0,0);
+      document.querySelectorAll("nav button").forEach(t=>t.setAttribute("aria-pressed","false"));
+      const acts=el("div","","src-actions");acts.append(privacyLink());
+      const privacyCard=srcBlock("الخصوصية",[
+        "إزاي بنتعامل مع بياناتك، وإيه اللي بيتخزّن على جهازك، وإيه اللي بيتبعت على النت، كله مكتوب في صفحة الخصوصية."
+      ]);
+      privacyCard.append(acts);
+      show(
+        el("h2","المصادر والترخيص","title"),
+        el("p","كل نص أو تسجيل جوه نجاة مصدره مكتوب هنا. النصوص متضمّنة في التطبيق ومنسوخة كما هي من غير تعديل.","intro"),
+        srcBlock("نص القرآن الكريم",[
+          {text:"المصدر: مشروع تنزيل (Tanzil Project) · ",url:"https://tanzil.net",urlText:"tanzil.net"},
+          "الرسم العثماني، منسوخ كما هو من غير تعديل، من طبعة quran-uthmani اللي بيوزّعها alquran.cloud.",
+          {text:"الترخيص: Creative Commons Attribution 3.0، ",url:"https://tanzil.net/docs/text_license",urlText:"tanzil.net/docs/text_license"},
+          {lic:TANZIL_NOTICE}
+        ]),
+        srcBlock("التفسير",[
+          "التفسير الميسر، من إصدار مجمع الملك فهد لطباعة المصحف الشريف، وبيتطلب وقت ما تفتح تفسير آية.",
+          {text:"المصدر: ",url:"https://api.alquran.cloud",urlText:"api.alquran.cloud"}
+        ]),
+        srcBlock("أسباب النزول",[
+          {text:"من كتب أسباب النزول المتاحة على ",url:"https://quranpedia.net",urlText:"quranpedia.net"},
+          "سبب النزول بيتطلب من الخدمة وقت ما تفتح الشاشة، وبيتخزّن على جهازك لآخر ١٥٠ آية فتحتها."
+        ]),
+        srcBlock("الأذكار والأدعية",[
+          {text:"من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني، والنصوص منسوخة من ",url:"https://hisnmuslim.com",urlText:"hisnmuslim.com"}
+        ]),
+        srcBlock("التلاوات الصوتية",[
+          "تسجيلات القراء المذكورين في الإعدادات، وبتتحمّل وقت التشغيل.",
+          {text:"المصدر: ",url:"https://cdn.islamic.network",urlText:"cdn.islamic.network"}
+        ]),
+        srcBlock("صوت الأذان",[
+          "تسجيل واحد للأذان، بيشتغل لكل الصلوات، ومتضمّن في التطبيق نفسه فمش بيحتاج نت. اتقص منه أقل من ثانية صمت من الأول واتحوّل لـMP3، والصوت نفسه زي ما هو.",
+          {text:"التسجيل: ejaz215 على ويكيميديا كومنز · ",url:"https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg",urlText:"صفحة الملف"},
+          {text:"الترخيص: Creative Commons Attribution 3.0 · ",url:"https://creativecommons.org/licenses/by/3.0/",urlText:"creativecommons.org/licenses/by/3.0"}
+        ]),
+        srcBlock("الخطوط",[
+          "أميري قرآن، وطجوال، وشهرزاد، ونسخ، كلها من Google Fonts وبترخيص SIL Open Font License.",
+          {text:"المصدر: ",url:"https://fonts.google.com",urlText:"fonts.google.com"}
+        ]),
+        privacyCard
+      );
+    }
+
+    const tabs={quran,prayer,adhkar,dua,settings,sources};
     function activate(name){const tab=$(`nav button[data-tab="${name}"]`);if(tab)tab.click()}
     document.querySelectorAll("nav button").forEach(tab=>{
       tab.onclick=()=>{
@@ -1855,13 +2224,14 @@
       {tab:"prayer",label:"الصلاة",note:"المواقيت والأذان",icon:"ص"},
       {tab:"adhkar",label:"الأذكار",note:"العدّاد اليومي",icon:"ذ"},
       {tab:"dua",label:"الأدعية",note:"أدعية بالموضوع",icon:"د"},
-      {tab:"settings",label:"الإعدادات",note:"القارئ والخط والمشاركة",icon:"⚙"}
+      {tab:"settings",label:"الإعدادات",note:"القارئ والخط والمشاركة",icon:"⚙"},
+      {fn:"sources",label:"المصادر والترخيص",note:"النص والتفسير والرخصة",icon:"©"}
     ];
 
     function renderMenu(){
       const grid=$("#menu-grid");
       grid.replaceChildren(...MENU_ITEMS.map(item=>{
-        const tile=button("",()=>{closeMenu();activate(item.tab)},"menu-item");
+        const tile=button("",()=>{closeMenu();item.fn?tabs[item.fn]():activate(item.tab)},"menu-item");
         const icon=el("span",item.icon,"mi-icon");icon.setAttribute("aria-hidden","true");
         tile.append(icon,el("b",item.label),el("small",item.note));
         return tile;
@@ -1883,6 +2253,8 @@
       menuExit.onclick=()=>{closeMenu();try{window.AndroidBridge.exitApp()}catch(e){}};
     }
     $("#menu-btn").onclick=()=>openMenu();
+    const footSources=$("#foot-sources");
+    if(footSources)footSources.onclick=()=>{closeMenu();sources()};
     $("#menu-close").onclick=()=>closeMenu();
     addEventListener("keydown",e=>{if(e.key==="Escape"&&menuOpen)closeMenu()});
     addEventListener("popstate",()=>{
@@ -1891,8 +2263,9 @@
     });
     // مدخل احتياطي دايمًا موجود، فأول ضغطة رجوع بتفتح القائمة بدل ما تخرج من التطبيق
     try{history.replaceState(HIST_ARM,"");history.pushState(HIST_ARM,"")}catch(e){}
-    // الموقع بيفتح على المحتوى مباشرة، والقائمة بتفضل مقفولة لحد ما
-    // المستخدم يفتحها من زر القائمة (أو بزر الرجوع، زي ما هو متظبط فوق).
+    // التطبيق بيفتح على القائمة الرئيسية: مفيش pushState هنا عشان الرجوع الأول
+    // يقفل القائمة ويرجّع آخر تاب، والرجوع اللي بعده يفتحها تاني.
+    setMenu(true);
     const root=document.documentElement;
     const savedTheme=storage.get("theme");
     if(savedTheme==="dark"||savedTheme==="light")root.dataset.theme=savedTheme;
