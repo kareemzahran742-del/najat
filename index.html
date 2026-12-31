@@ -526,7 +526,7 @@
     <span aria-hidden="true">·</span>
     <a href="https://tanzil.net" rel="noopener" target="_blank">نص القرآن من مشروع تنزيل</a>
     <span aria-hidden="true">·</span>
-    <span>الإصدار v32</span>
+    <span>الإصدار v33</span>
   </footer>
   <div id="menu" class="menu" hidden role="dialog" aria-modal="true" aria-label="القائمة الرئيسية">
     <div class="menu-head">
@@ -544,7 +544,7 @@
       <div id="menu-grid" class="menu-grid"></div>
       <div class="menu-foot">
         <p>دليلك للقرآن، وأذكارك حصنك، ودعاؤك نجاتك</p>
-        <small class="app-version">الإصدار v32</small>
+        <small class="app-version">الإصدار v33</small>
         <button id="menu-exit" type="button" hidden>إغلاق التطبيق</button>
       </div>
     </div>
@@ -1533,16 +1533,24 @@
     };
     const METHODS={eg:["الهيئة المصرية",19.5,17.5],sa:["أم القرى",18.5,0],mwl:["رابطة العالم الإسلامي",18,17]};
     const PRAYERS={Fajr:"الفجر",Sunrise:"الشروق",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"};
-    /* الأذان بقى ملف واحد متضمّن في التطبيق نفسه: مفيش تحميل من نت، ومفيش
-       تسجيل مجهول الترخيص. التسجيل: ejaz215 على ويكيميديا كومنز، CC BY 3.0. */
+    /* أصوات المؤذنين متضمّنة في التطبيق نفسه: مفيش تحميل من نت، وكل تسجيل
+       بترخيص حر موثّق في شاشة المصادر والترخيص. */
     const ADHAN_BASE="./audio/";
     const MUEZZINS={
-      adhan:["الأذان","adhan.mp3","adhan.mp3"]
+      madinah:["المسجد النبوي","adhan.mp3","adhan.mp3"],
+      makkah:["الحرم المكي","adhan-makkah.mp3","adhan-makkah.mp3"],
+      beautiful:["صوت هادئ","adhan-beautiful.mp3","adhan-beautiful.mp3"],
+      aaqib:["عاقب عزيز","adhan-aaqib.mp3","adhan-aaqib.mp3"]
     };
+    function muezzinKey(){const k=readJSON("muezzin","madinah");return MUEZZINS[k]?k:"madinah"}
+    function syncMuezzin(){try{window.AndroidBridge&&window.AndroidBridge.setMuezzin&&window.AndroidBridge.setMuezzin(muezzinKey())}catch(e){}}
     const readJSON=(k,d)=>{try{return JSON.parse(storage.get(k))??d}catch{return d}};
     const writeJSON=(k,v)=>storage.set(k,JSON.stringify(v));
-    let geo=readJSON("location",{city:"cairo"});
-    if(geo?.city&&!CITIES[geo.city])geo={city:"cairo"};
+    let geo=readJSON("location",{mode:"auto",city:"cairo"});
+    if(!geo||typeof geo!=="object")geo={mode:"auto",city:"cairo"};
+    if(geo.city&&!CITIES[geo.city])geo.city="cairo";
+    if(geo.mode!=="manual")geo.mode="auto";   // الافتراضي: الموقع تلقائي حسب مكان الجهاز
+    let locationNote="";
 
     function timezoneOffset(timeZone){
       if(timeZone){
@@ -1562,11 +1570,41 @@
       return {offset,date:new Date(local.getUTCFullYear(),local.getUTCMonth(),local.getUTCDate(),12),time:local.toISOString().slice(11,16)};
     }
     function place(){
+      if(geo.mode==="auto"&&Number.isFinite(geo.lat)&&Number.isFinite(geo.lng)){
+        return [geo.cityName||"موقعك الحالي",geo.lat,geo.lng,undefined,geo.method||"eg"];
+      }
       if(geo.city&&CITIES[geo.city])return CITIES[geo.city];
       if(Number.isFinite(geo.lat)&&Number.isFinite(geo.lng)){
-        return ["موقعك الحالي",geo.lat,geo.lng,undefined,geo.method||"eg"];
+        return [geo.cityName||"موقعك الحالي",geo.lat,geo.lng,undefined,geo.method||"eg"];
       }
       return CITIES.cairo;
+    }
+    function applyAutoLocation(lat,lng,cityName){
+      if(!Number.isFinite(lat)||!Number.isFinite(lng))return;
+      const moved=!Number.isFinite(geo.lat)||Math.abs(lat-geo.lat)>0.045||Math.abs(lng-geo.lng)>0.045;
+      geo={...geo,mode:"auto",lat,lng,cityName:cityName||geo.cityName||"موقعك الحالي"};
+      writeJSON("location",geo);
+      locationNote="الموقع تلقائي: "+geo.cityName;
+      if(moved||document.getElementById("prayer"))refreshPrayer();
+    }
+    window.__najatAutoLocation=applyAutoLocation;
+    window.__najatAutoLocationDenied=function(){
+      locationNote="إذن الموقع مرفوض، فالمواقيت شغالة بالمدينة المحفوظة. تقدر تفعّل الموقع من إعدادات الجهاز أو تختار مدينة يدويًا.";
+      refreshPrayer();
+    };
+    let autoLocationAsked=false;
+    function detectLocation(force){
+      if(geo.mode!=="auto"&&!force)return;
+      if(window.AndroidBridge&&window.AndroidBridge.requestAutoLocation){
+        try{window.AndroidBridge.requestAutoLocation()}catch(e){}
+        return;
+      }
+      if(!navigator.geolocation)return;
+      const run=()=>navigator.geolocation.getCurrentPosition(p=>{
+        applyAutoLocation(p.coords.latitude,p.coords.longitude,"موقعك الحالي");
+      },()=>{window.__najatAutoLocationDenied()},{timeout:10000,maximumAge:300000});
+      // الموقع تلقائي: بنطلب الإذن أول ما يفتح، ولو اترفض بنفضل على المدينة المحفوظة
+      run();
     }
     function prayerTimes(date,lat,lng,timezone,method){
       const R=Math.PI/180,sin=x=>Math.sin(x*R),cos=x=>Math.cos(x*R);
@@ -1676,9 +1714,9 @@
       return box;
     }
     function selectControl(label,value,options,onChange){return pickerField(label,options,value,onChange)}
-    function muezzinOf(key){return MUEZZINS[key]||MUEZZINS.adhan}
+    function muezzinOf(key){return MUEZZINS[key]||MUEZZINS.madinah}
     function playAdhan(isFajr){
-      const key=isFajr?readJSON("muezzinFajr",readJSON("muezzin","basit")):readJSON("muezzin","basit");
+      const key=muezzinKey();
       const m=muezzinOf(key);
       stopAll();adhanMessage="";adhan.volume=1;
       adhan.src=ADHAN_BASE+encodeURI(m[isFajr?2:1]);
@@ -1686,7 +1724,7 @@
     }
     function warmUpAudio(){
       try{
-        const m=muezzinOf(readJSON("muezzin","basit"));
+        const m=muezzinOf(muezzinKey());
         adhan.volume=0;
         adhan.src=ADHAN_BASE+encodeURI(m[1]);
         adhan.play().then(()=>{setTimeout(()=>{adhan.pause();adhan.currentTime=0;adhan.volume=1},250)}).catch(()=>{adhan.volume=1});
@@ -1695,29 +1733,48 @@
     function refreshPrayer(){if($("#prayer"))prayer(undefined,true)}
     adhan.onplay=adhan.onpause=adhan.onended=()=>refreshPrayer();
 
+    function muezzinField(){
+      const box=el("div","","muezzin-field");
+      box.append(pickerField("صوت المؤذن",Object.entries(MUEZZINS).map(([k,v])=>[k,v[0]]),muezzinKey(),v=>{
+        writeJSON("muezzin",v);syncMuezzin();
+      }));
+      const preview=button("سماع المؤذن",()=>{
+        if(!adhan.paused){stopAdhan();preview.textContent="سماع المؤذن";return}
+        stopAll();adhan.volume=1;
+        adhan.src=ADHAN_BASE+encodeURI(muezzinOf(muezzinKey())[1]);
+        adhan.play().catch(()=>{});
+        preview.textContent="إيقاف السماع";
+      });
+      box.append(preview);
+      return box;
+    }
     function prayer(message,preserve=false){
       ++currentRequest;stopPlayer();if(!preserve)stopAdhan();
       const [name,lat,lng,tz,defaultMethod]=place(),method=METHODS[geo.method||defaultMethod]?geo.method||defaultMethod:"eg";
       const clock=currentClock(tz),times=prayerTimes(clock.date,lat,lng,clock.offset,method);
       if(window.AndroidBridge&&window.AndroidBridge.setLocation){
-        try{window.AndroidBridge.setLocation(lat||0,lng||0,method,(geo&&geo.city)||"")}catch(e){}
+        try{window.AndroidBridge.setLocation(lat||0,lng||0,method,geo.mode==="manual"?(geo.city||""):"")}catch(e){}
       }
       const wrap=el("div");wrap.id="prayer";
       const cityOptions=Object.entries(CITIES).map(([k,v])=>[k,v[0]]);
-      if(!geo.city)cityOptions.push(["gps","موقعي الحالي"]);
       const placeBlock=el("div","","place-block");
-      placeBlock.append(selectControl("المدينة",geo.city||"gps",cityOptions,v=>{
-        if(v==="gps")return;
-        geo={city:v};writeJSON("location",geo);prayer();
+      placeBlock.append(selectControl("تحديد الموقع",geo.mode,[["auto","تلقائي حسب موقعي"],["manual","مدينة يدويًا"]],v=>{
+        geo={...geo,mode:v};writeJSON("location",geo);
+        try{window.AndroidBridge&&window.AndroidBridge.setLocationMode&&window.AndroidBridge.setLocationMode(v==="auto")}catch(e){}
+        if(v==="auto")detectLocation(true);
+        prayer();
       }));
-      const gps=button("حدد موقعي تلقائيًا",()=>{
-        if(!navigator.geolocation){prayer("المتصفح لا يدعم تحديد الموقع.");return}
-        gps.disabled=true;gps.textContent="جارٍ تحديد الموقع…";
-        navigator.geolocation.getCurrentPosition(p=>{
-          geo={lat:p.coords.latitude,lng:p.coords.longitude,method};writeJSON("location",geo);prayer();
-        },()=>prayer("تعذر تحديد الموقع. اختر مدينة من القائمة."),{timeout:10000,maximumAge:300000});
-      });gps.className="place-gps";placeBlock.append(gps);wrap.append(placeBlock);
-      if(!geo.city){
+      if(geo.mode==="manual"){
+        placeBlock.append(selectControl("المدينة",geo.city||"cairo",cityOptions,v=>{
+          geo={...geo,mode:"manual",city:v};writeJSON("location",geo);prayer();
+        }));
+      }else{
+        const gps=button("حدّث موقعي دلوقتي",()=>{locationNote="جارٍ تحديد الموقع…";detectLocation(true);refreshPrayer()});
+        gps.className="place-gps";placeBlock.append(gps);
+        placeBlock.append(el("small",locationNote||(geo.cityName?("الموقع تلقائي: "+geo.cityName):"الموقع بيُحدد تلقائيًا أول ما تفتح التطبيق، والمواقيت بتتحسب لمكانك."),"muted"));
+      }
+      wrap.append(placeBlock);
+      if(geo.mode==="auto"){
         wrap.append(selectControl("طريقة الحساب",method,Object.entries(METHODS).map(([k,v])=>[k,v[0]]),v=>{
           geo.method=v;writeJSON("location",geo);prayer();
         }));
@@ -1736,7 +1793,7 @@
         }
         wrap.append(row);
       });
-      const automatic=readJSON("auto",false);
+      const automatic=readJSON("auto",true);
       const auto=button(automatic?"إيقاف الأذان التلقائي":"تشغيل الأذان التلقائي",()=>{
         writeJSON("auto",!automatic);
         if(automatic){stopAdhan()}else{warmUpAudio()}
@@ -1745,14 +1802,15 @@
         }
         prayer();
       },"primary");
-      wrap.append(el("p","الأذان: تسجيل واحد بيشتغل لكل الصلوات والفجر، ومتضمّن في التطبيق نفسه فمش محتاج نت. التسجيل لـ ejaz215 على ويكيميديا كومنز، بترخيص CC BY 3.0.","muted"));
+      wrap.append(muezzinField());
+      wrap.append(el("p","أصوات المؤذنين متضمّنة في التطبيق نفسه فمش محتاجة نت، وكلها بتراخيص حرة موثقة في «المصادر والترخيص».","muted"));
       wrap.append(adhan.paused?button("تشغيل الأذان",()=>playAdhan(false)):button("إيقاف الأذان",()=>stopAdhan()),auto,
         el("p",adhanMessage),el("small","الأذان التلقائي يعمل أثناء بقاء الصفحة مفتوحة. قد تحتاج الضغط مرة للسماح بصوت المتصفح."));
       show(wrap);
     }
     let lastAdhan="";
     setInterval(()=>{
-      if(readJSON("auto",false)!==true)return;
+      if(readJSON("auto",true)!==true)return;
       const [name,lat,lng,tz,methodKey]=place(),clock=currentClock(tz),method=geo.method||methodKey||"eg",times=prayerTimes(clock.date,lat,lng,clock.offset,method);
       const disabled=readJSON("offList",[]);
       const key=Object.keys(PRAYERS).find(k=>k!=="Sunrise"&&times[k]==clock.time&&!disabled.includes(k));
@@ -1869,10 +1927,13 @@
     let reminderData=null;
     function reminderState(){
       const s=readJSON("adhkarReminder",null);
-      const base={on:false,minutes:30,last:null,next:0};
+      const base={on:true,minutes:60,last:null,next:0};
       return (s&&typeof s==="object")?Object.assign(base,s):base;
     }
-    function saveReminderState(s){writeJSON("adhkarReminder",s);refreshReminderCard()}
+    function saveReminderState(s){
+      writeJSON("adhkarReminder",s);refreshReminderCard();
+      try{window.AndroidBridge&&window.AndroidBridge.setDhikrReminder&&window.AndroidBridge.setDhikrReminder(!!s.on,Number(s.minutes)||60)}catch(e){}
+    }
     function refreshReminderCard(){
       const out=document.getElementById("reminder-next");
       if(!out)return;
@@ -1908,8 +1969,13 @@
       const text=await reminderPick();
       if(!text)return;
       showReminderToast(text);
-      if(document.hidden&&"Notification" in window&&Notification.permission==="granted"){
-        try{new Notification("نجاة — ذكر",{body:text.length>180?text.slice(0,180)+"…":text,icon:"./icon-192.png",badge:"./icon-192.png",tag:"adhkar-reminder"})}catch(e){}
+      if(!window.AndroidBridge&&"Notification" in window&&Notification.permission==="granted"){
+        const body=text.length>180?text.slice(0,180)+"…":text;
+        if("serviceWorker" in navigator){
+          navigator.serviceWorker.ready.then(reg=>reg.showNotification("نجاة — ذكر",{body,icon:"./icon-192.png",badge:"./icon-192.png",tag:"adhkar-reminder"})).catch(()=>{});
+        }else if(document.hidden){
+          try{new Notification("نجاة — ذكر",{body,icon:"./icon-192.png",badge:"./icon-192.png",tag:"adhkar-reminder"})}catch(e){}
+        }
       }
     }
     function reminderTick(){
@@ -1937,6 +2003,7 @@
     }
     function reminderCard(){
       const s=reminderState();
+      if(![30,60,120,180].includes(Number(s.minutes)))s.minutes=60;
       const card=el("div","","card reminder-card");
       const head=el("div","","reminder-head");
       const toggle=button(s.on?"مفعّل":"مقفول",()=>{
@@ -1950,7 +2017,7 @@
       toggle.setAttribute("aria-pressed",String(s.on));
       head.append(el("b","تذكير الأذكار"),toggle);
       const body=el("div","","reminder-body");
-      const minutes=[[5,"كل ٥ دقائق"],[10,"كل ١٠ دقائق"],[15,"كل ١٥ دقيقة"],[30,"كل ٣٠ دقيقة"],[60,"كل ساعة"],[120,"كل ساعتين"]];
+      const minutes=[[30,"كل ٣٠ دقيقة"],[60,"كل ساعة"],[120,"كل ساعتين"],[180,"كل ٣ ساعات"]];
       body.append(pickerField("مدة التذكير",minutes,String(s.minutes),v=>{
         const st=reminderState();
         st.minutes=Number(v)||30;
@@ -1960,7 +2027,7 @@
       },{hideLabel:true}));
       const next=el("small","","");
       next.id="reminder-next";
-      card.append(head,body,next,el("p","ذكر مختلف كل مرة، جوه التطبيق. ولو التطبيق في الخلفية بيوصلك إشعار (لازم تسمح بالإشعارات).","reminder-note"));
+      card.append(head,body,next,el("p","ذكر مختلف كل مرة، وبيوصلك إشعار برا التطبيق حتى وهو مقفول (لازم تسمح بالإشعارات). على المتصفح الإشعار بيوصلك طول ما المتصفح شغال أو الموقع مثبّت على الشاشة الرئيسية، ومش مضمون لو المتصفح مقفول خالص. ساعات الهدوء من ١١ بالليل لـ٦ الصبح مفيش فيها إشعارات.","reminder-note"));
       return card;
     }
     if(!window.__najatReminder){
@@ -2109,7 +2176,16 @@
         el("p","ابعت لينك نجاة لأي حد: هيفتح عنده في المتصفح على طول، ويقدر يثبّته على شاشته الرئيسية من غير ما ينزّل حاجة من المتجر.","share-note"),
         button("مشاركة لينك التطبيق",shareApp,"primary share-btn"),
         el("small",APP_URL,"share-link"));
-      show(el("h2","إعدادات القراءة"),
+      show(el("h2","الأذان والتذكير والموقع"),
+        muezzinField(),
+        reminderCard(),
+        selectControl("تحديد موقع المواقيت",geo.mode,[["auto","تلقائي حسب موقعي"],["manual","مدينة يدويًا"]],v=>{
+          geo={...geo,mode:v};writeJSON("location",geo);
+          try{window.AndroidBridge&&window.AndroidBridge.setLocationMode&&window.AndroidBridge.setLocationMode(v==="auto")}catch(e){}
+          if(v==="auto")detectLocation(true);
+        }),
+        el("small",geo.mode==="auto"?(geo.cityName?("الموقع الحالي: "+geo.cityName):"الموقع بيُحدد تلقائيًا أول ما تفتح التطبيق."):"المواقيت على المدينة اللي اخترتها من صفحة الصلاة.","muted"),
+        el("h2","إعدادات القراءة"),
         settingsSelect("القارئ","reciter","ar.alafasy",options),
         settingsSelect("الخط","font","Amiri Quran",[["Amiri Quran","أميري"],["Scheherazade New","شهرزاد"],["Noto Naskh Arabic","نسخ"]]),
         settingsSelect("حجم الخط","size","28",[["22","صغير"],["28","متوسط"],["34","كبير"],["42","كبير جدًا"]]),
@@ -2186,10 +2262,16 @@
           "تسجيلات القراء المذكورين في الإعدادات، وبتتحمّل وقت التشغيل.",
           {text:"المصدر: ",url:"https://cdn.islamic.network",urlText:"cdn.islamic.network"}
         ]),
-        srcBlock("صوت الأذان",[
-          "تسجيل واحد للأذان، بيشتغل لكل الصلوات، ومتضمّن في التطبيق نفسه فمش بيحتاج نت. اتقص منه أقل من ثانية صمت من الأول واتحوّل لـMP3، والصوت نفسه زي ما هو.",
-          {text:"التسجيل: ejaz215 على ويكيميديا كومنز · ",url:"https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg",urlText:"صفحة الملف"},
-          {text:"الترخيص: Creative Commons Attribution 3.0 · ",url:"https://creativecommons.org/licenses/by/3.0/",urlText:"creativecommons.org/licenses/by/3.0"}
+        srcBlock("أصوات الأذان",[
+          "أربعة تسجيلات متضمّنة في التطبيق نفسه فمش بتحتاج نت، واتحوّلت لـMP3 أحادي القناة لتقليل الحجم، والصوت نفسه زي ما هو.",
+          {text:"المسجد النبوي: تسجيل ejaz215 على ويكيميديا كومنز · ",url:"https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg",urlText:"صفحة الملف"},
+          {text:"الترخيص: Creative Commons Attribution 3.0 · ",url:"https://creativecommons.org/licenses/by/3.0/",urlText:"creativecommons.org/licenses/by/3.0"},
+          {text:"الحرم المكي: فيديو Seyfula Islam على ويكيميديا كومنز، والصوت مستخرج منه · ",url:"https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm",urlText:"صفحة الملف"},
+          {text:"الترخيص: Creative Commons Attribution 3.0 · ",url:"https://creativecommons.org/licenses/by/3.0/",urlText:"creativecommons.org/licenses/by/3.0"},
+          {text:"صوت هادئ: تسجيل Adam-synagda على ويكيميديا كومنز · ",url:"https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg",urlText:"صفحة الملف"},
+          {text:"الترخيص: CC0 1.0 (ملك عام) · ",url:"https://creativecommons.org/publicdomain/zero/1.0/",urlText:"creativecommons.org/publicdomain/zero/1.0"},
+          {text:"عاقب عزيز: تسجيل Atcovi على ويكيميديا كومنز · ",url:"https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3",urlText:"صفحة الملف"},
+          {text:"الترخيص: CC0 1.0 (ملك عام) · ",url:"https://creativecommons.org/publicdomain/zero/1.0/",urlText:"creativecommons.org/publicdomain/zero/1.0"}
         ]),
         srcBlock("الخطوط",[
           "أميري قرآن، وطجوال، وشهرزاد، ونسخ، كلها من Google Fonts وبترخيص SIL Open Font License.",
@@ -2286,6 +2368,9 @@
       addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
     }
     applyFont();
+    syncMuezzin();
+    saveReminderState(reminderState());
+    if(!autoLocationAsked){autoLocationAsked=true;detectLocation(false)}
     renderToday();
     setInterval(renderToday,60000);                       // عشان التاريخ يتغيّر لوحده بعد نص الليل
     addEventListener("visibilitychange",()=>{if(!document.hidden)renderToday()});
