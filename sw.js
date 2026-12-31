@@ -1,4 +1,4 @@
-const CACHE = "najat-v32";
+const CACHE = "najat-v33";
 // قشرة التطبيق بس — نص الصفحات والسور بيتخزن وقت ما تفتحها،
 // فالتثبيت الأول بقى خفيف بدل ما ينزّل ١.٦ ميجا قبل ما يشتغل.
 const APP_SHELL = [
@@ -59,4 +59,37 @@ self.addEventListener("fetch", event => {
       return response;
     }))
   );
+});
+
+// تذكير الأذكار على الويب: المتصفح بيصحّي الـservice worker دوريًا لو الموقع
+// مثبّت والإذن ممنوح. ده مش مضمون لو المتصفح مقفول خالص — التطبيق الأصلي
+// هو اللي بيضمن الإشعار والتطبيق مقفول.
+const DHIKR_TEXTS=[
+  "سُبْحَانَ اللهِ وَبِحَمْدِهِ",
+  "سُبْحَانَ اللهِ الْعَظِيمِ",
+  "أَسْتَغْفِرُ اللهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ",
+  "اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+  "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ",
+  "حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ",
+  "سُبْحَانَ اللهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللهُ، وَاللهُ أَكْبَرُ",
+  "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ"
+];
+self.addEventListener("periodicsync", event => {
+  if (event.tag !== "adhkar") return;
+  const hour = new Date().getHours();
+  if (hour >= 23 || hour < 6) return; // ساعات الهدوء
+  const text = DHIKR_TEXTS[Math.floor(Math.random() * DHIKR_TEXTS.length)];
+  event.waitUntil(self.registration.showNotification("نجاة — ذكر", {
+    body: text,
+    icon: "./icon-192.png",
+    badge: "./icon-192.png",
+    tag: "adhkar-reminder"
+  }));
+});
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  event.waitUntil(clients.matchAll({type: "window", includeUncontrolled: true}).then(list => {
+    for (const client of list) { if ("focus" in client) return client.focus(); }
+    return clients.openWindow("./");
+  }));
 });
