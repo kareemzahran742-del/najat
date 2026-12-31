@@ -1,4 +1,4 @@
-const CACHE = "najat-v35";
+const CACHE = "najat-v36";
 // قشرة التطبيق بس — نص الصفحات والسور بيتخزن وقت ما تفتحها،
 // فالتثبيت الأول بقى خفيف بدل ما ينزّل ١.٦ ميجا قبل ما يشتغل.
 const APP_SHELL = [
@@ -36,6 +36,8 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // ملف إصدار التطبيق لازم ييجي من الشبكة دايمًا، من غير كاش
+  if (url.pathname.endsWith("/version.json")) return;
 
   if (request.mode === "navigate") {
     event.respondWith(

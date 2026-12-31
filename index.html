@@ -528,6 +528,16 @@
     .pick-opt[aria-selected=true] .pick-tick::before{content:"✓"}
     @keyframes sheet-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
     @media(prefers-reduced-motion:reduce){.pick-sheet,.pick-backdrop{animation:none}}
+    /* ===== بانر تحديث التطبيق ===== */
+    .update-banner{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:120;display:flex;gap:12px;align-items:center;width:min(680px,calc(100% - 24px));margin-inline:auto;padding:14px;border:2px solid var(--gold);border-radius:16px;background:var(--card);box-shadow:var(--shadow-toast);animation:fade-in .2s ease-out}
+    .update-banner .ub-icon{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--gold-tint);color:var(--green);font-size:24px;font-weight:700}
+    .update-banner .ub-text{flex:1;min-width:0}
+    .update-banner b{display:block;font-size:16px}
+    .update-banner small{display:block;color:var(--soft);font-size:13px;line-height:1.6}
+    .update-banner .ub-actions{display:flex;flex-direction:column;gap:8px;flex:none}
+    .update-badge{display:inline-block;min-width:9px;height:9px;margin-inline-start:6px;border-radius:50%;background:#c0392b;vertical-align:super}
+    .menu-item{position:relative}
+    .menu-item .update-badge{position:absolute;top:12px;inset-inline-end:12px;margin:0}
   </style>
 </head>
 <body>
@@ -555,7 +565,7 @@
     <span aria-hidden="true">·</span>
     <a href="https://tanzil.net" rel="noopener" target="_blank">نص القرآن من مشروع تنزيل</a>
     <span aria-hidden="true">·</span>
-    <span>الإصدار v35</span>
+    <span>الإصدار v36</span>
   </footer>
   <div id="menu" class="menu" hidden role="dialog" aria-modal="true" aria-label="القائمة الرئيسية">
     <div class="menu-head">
@@ -573,7 +583,7 @@
       <div id="menu-grid" class="menu-grid"></div>
       <div class="menu-foot">
         <p>دليلك للقرآن، وأذكارك حصنك، ودعاؤك نجاتك</p>
-        <small class="app-version">الإصدار v35</small>
+        <small class="app-version">الإصدار v36</small>
         <button id="menu-exit" type="button" hidden>إغلاق التطبيق</button>
       </div>
     </div>
@@ -1810,6 +1820,31 @@
       }
       if(message)wrap.append(el("p",message,"card"));
       wrap.append(el("h2","مواقيت اليوم"),el("small",`${clock.date.toLocaleDateString("ar-EG")}، ${name}، ${METHODS[method][0]}`));
+      // الصلاة الجاية والعدّاد لها، بيتحدث كل دقيقة طول ما الصفحة مفتوحة
+      const nextCard=el("div","","card");
+      const nextText=el("b","");
+      nextCard.append(nextText);
+      const drawNext=()=>{
+        if(!nextCard.isConnected){clearInterval(nextTimer);return}
+        const nowClock=currentClock(tz);
+        const nowMin=Number(nowClock.time.slice(0,2))*60+Number(nowClock.time.slice(3,5));
+        const order=["Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"];
+        let label="",at="",left=null;
+        for(const key of order){
+          const t=times[key];if(!/^\d{2}:\d{2}$/.test(t))continue;
+          const mins=Number(t.slice(0,2))*60+Number(t.slice(3,5));
+          if(mins>nowMin){label=PRAYERS[key];at=t;left=mins-nowMin;break}
+        }
+        if(left===null){label=PRAYERS.Fajr;at=times.Fajr;
+          const mins=Number(at.slice(0,2))*60+Number(at.slice(3,5));
+          left=mins+1440-nowMin;}
+        const h=Math.floor(left/60),m=left%60;
+        const remain=h?(arabic(h)+(h===1?" ساعة":" ساعات")+(m?(" و"+arabic(m)+" دقيقة"):"")):(arabic(m)+" دقيقة");
+        nextText.textContent="الصلاة الجاية: "+label+" الساعة "+arabic(at)+" — بعد "+remain;
+      };
+      const nextTimer=setInterval(drawNext,30000);
+      wrap.append(nextCard);
+      requestAnimationFrame(drawNext);
       const disabled=readJSON("offList",[]);
       Object.entries(PRAYERS).forEach(([key,name])=>{
         const row=el("div","","row");row.append(el("b",name),el("b",times[key]));
@@ -1833,6 +1868,7 @@
       },"primary");
       wrap.append(muezzinField());
       wrap.append(el("p","أصوات المؤذنين متضمّنة في التطبيق نفسه فمش محتاجة نت، وكلها بتراخيص حرة موثقة في «المصادر والترخيص».","muted"));
+      if(window.AndroidBridge)wrap.append(el("p","وقت الأذان: دوس زرار الباور أو أي زرار صوت (تعلية أو توطية) والأذان هيقف على طول، حتى والشاشة مقفولة.","muted"));
       wrap.append(adhan.paused?button("تشغيل الأذان",()=>playAdhan(false)):button("إيقاف الأذان",()=>stopAdhan()),auto,
         el("p",adhanMessage),el("small","الأذان التلقائي يعمل أثناء بقاء الصفحة مفتوحة. قد تحتاج الضغط مرة للسماح بصوت المتصفح."));
       show(wrap);
@@ -2014,7 +2050,8 @@
       if(!s.next){s.next=now+s.minutes*60000;writeJSON("adhkarReminder",s)}
       if(now>=s.next){
         s.next=now+s.minutes*60000;writeJSON("adhkarReminder",s);
-        fireAdhkarReminder();
+        const hour=new Date().getHours();
+        if(hour<23&&hour>=6)fireAdhkarReminder();   // ساعات الهدوء ١١م–٦ص
       }
       refreshReminderCard();
     }
@@ -2032,7 +2069,7 @@
     }
     function reminderCard(){
       const s=reminderState();
-      if(![30,60,120,180].includes(Number(s.minutes)))s.minutes=60;
+      if(![10,15,30,45,60,120,180].includes(Number(s.minutes)))s.minutes=60;
       const card=el("div","","card reminder-card");
       const head=el("div","","reminder-head");
       const toggle=button(s.on?"مفعّل":"مقفول",()=>{
@@ -2046,10 +2083,10 @@
       toggle.setAttribute("aria-pressed",String(s.on));
       head.append(el("b","تذكير الأذكار"),toggle);
       const body=el("div","","reminder-body");
-      const minutes=[[30,"كل ٣٠ دقيقة"],[60,"كل ساعة"],[120,"كل ساعتين"],[180,"كل ٣ ساعات"]];
+      const minutes=[[10,"كل ١٠ دقائق"],[15,"كل ربع ساعة"],[30,"كل نص ساعة"],[45,"كل ساعة إلا ربع"],[60,"كل ساعة"],[120,"كل ساعتين"],[180,"كل ٣ ساعات"]];
       body.append(pickerField("مدة التذكير",minutes,String(s.minutes),v=>{
         const st=reminderState();
-        st.minutes=Number(v)||30;
+        st.minutes=Number(v)||60;
         st.next=Date.now()+st.minutes*60000;
         saveReminderState(st);
         if(st.on)registerPeriodic(st.minutes);
@@ -2157,7 +2194,7 @@
       document.head.append(link);
     }
     /* مشاركة التطبيق: Web Share API، ولو الجهاز مش بيدعمها ينسخ اللينك ويأكد */
-    const APP_URL="https://najat-app.surge.sh";
+    const APP_URL="https://kareemzahran742-del.github.io/najat/";
     const APP_SHARE_TITLE="نجاة";
     const APP_SHARE_TEXT="نجاة — قرآن وأذكار ومواقيت الصلاة. افتح اللينك وثبّته على شاشتك الرئيسية.";
     let shareToastTimer=null;
@@ -2234,6 +2271,8 @@
         settingsSelect("حجم الخط","size","28",[["22","صغير"],["28","متوسط"],["34","كبير"],["42","كبير جدًا"]]),
         settingsSelect("تنسيق القراءة","layout","flow",[["flow","متصل"],["lines","كل آية في سطر"],["mushaf","مصحف — صفحة صفحة"]]),
         sample,
+        el("h2","تحديثات التطبيق","share-head"),
+        updateCard(),
         el("h2","مشاركة التطبيق","share-head"),
         shareCard,
         el("h2","المصادر والترخيص","share-head"),
@@ -2624,6 +2663,100 @@
       };
     });
 
+
+    /* ===== تحديثات التطبيق =====
+       في التطبيق: الفحص والتنزيل أصليين عبر الجسر، والواجهة بتعرض البانر والشارة.
+       على الموقع: بنقرأ version.json ونعرض بانر فيه لينك تنزيل التطبيق. */
+    let pendingUpdate=null;
+    let updateStatus="";
+    function updateDismissed(code){
+      const d=readJSON("updateDismissed",null);
+      return d&&d.code===code&&(Date.now()-d.at)<24*60*60*1000;
+    }
+    function showUpdateBanner(u){
+      pendingUpdate=u;
+      renderUpdateBadge();
+      const old=document.getElementById("update-banner");if(old)old.remove();
+      if(!u)return;
+      if(!u.mandatory&&updateDismissed(u.versionCode))return;
+      const banner=el("div","","update-banner");banner.id="update-banner";
+      banner.setAttribute("role","alert");
+      const icon=el("span","⬆","ub-icon");icon.setAttribute("aria-hidden","true");
+      const text=el("div","","ub-text");
+      text.append(el("b","فيه تحديث جديد لنجاة"+(u.versionName?(" — إصدار "+u.versionName):"")));
+      text.append(el("small",u.notes||"نزّل التحديث عشان توصلك أحدث الإضافات والإصلاحات."));
+      const actions=el("div","","ub-actions");
+      const download=button("تنزيل التحديث",()=>{
+        if(window.AndroidBridge&&window.AndroidBridge.downloadUpdate){
+          try{window.AndroidBridge.downloadUpdate()}catch(e){}
+          updateStatus="بينزّل التحديث دلوقتي، بص على شريط الإشعارات. لما يخلص هيطلب التثبيت.";
+        }else if(u.apkUrl){
+          window.open(u.apkUrl,"_blank","noopener");
+        }
+        banner.remove();
+        const st=document.getElementById("update-status");if(st)st.textContent=updateStatus;
+      },"primary");
+      actions.append(download);
+      if(!u.mandatory){
+        actions.append(button("لاحقًا",()=>{
+          writeJSON("updateDismissed",{code:u.versionCode,at:Date.now()});
+          try{window.AndroidBridge&&window.AndroidBridge.dismissUpdate&&window.AndroidBridge.dismissUpdate()}catch(e){}
+          banner.remove();
+        }));
+      }
+      banner.append(icon,text,actions);
+      document.body.append(banner);
+    }
+    function renderUpdateBadge(){
+      document.querySelectorAll(".update-badge").forEach(b=>b.remove());
+      if(!pendingUpdate)return;
+      const tab=document.querySelector('nav button[data-tab="settings"]');
+      if(tab){const dot=el("span","","update-badge");dot.setAttribute("aria-label","فيه تحديث جديد");tab.append(dot)}
+    }
+    window.__najatUpdateResult=function(u,ok){
+      if(u){showUpdateBanner(u);updateStatus="فيه تحديث جديد: إصدار "+(u.versionName||"")+"."}
+      else if(ok){pendingUpdate=null;renderUpdateBadge();updateStatus="انت على أحدث إصدار."}
+      else{updateStatus="مش قادر أتحقق من التحديثات دلوقتي، اتأكد من النت وجرّب تاني."}
+      const st=document.getElementById("update-status");if(st)st.textContent=updateStatus;
+    };
+    async function webCheckUpdate(manual){
+      try{
+        const res=await fetch("./version.json",{cache:"no-store"});
+        if(!res.ok)throw new Error("http "+res.status);
+        const u=await res.json();
+        if(u&&u.apkUrl){showUpdateBanner(u);updateStatus="أحدث إصدار للتطبيق: "+(u.versionName||"")+"."}
+        else updateStatus="انت على أحدث إصدار.";
+      }catch(e){
+        updateStatus=manual?"مش قادر أتحقق من التحديثات دلوقتي، اتأكد من النت وجرّب تاني.":"";
+      }
+      const st=document.getElementById("update-status");if(st&&updateStatus)st.textContent=updateStatus;
+    }
+    function updateCard(){
+      const card=el("div","","card");
+      let version="";
+      try{version=window.AndroidBridge&&window.AndroidBridge.getAppVersion?window.AndroidBridge.getAppVersion():""}catch(e){}
+      card.append(el("p",version?("إصدار التطبيق المثبت: "+version):"إصدار الموقع: v36","share-note"));
+      const status=el("small",updateStatus||(pendingUpdate?("فيه تحديث جديد: إصدار "+(pendingUpdate.versionName||"")+"."):""),"muted");
+      status.id="update-status";
+      const check=button("التحقق من التحديثات",()=>{
+        updateStatus="بنتحقق من التحديثات…";status.textContent=updateStatus;
+        if(window.AndroidBridge&&window.AndroidBridge.checkForUpdates){
+          try{window.AndroidBridge.checkForUpdates()}catch(e){}
+        }else{
+          webCheckUpdate(true);
+        }
+      },"primary");
+      card.append(check,status);
+      if(pendingUpdate){
+        card.append(button("تنزيل التحديث "+(pendingUpdate.versionName||""),()=>showUpdateBanner(pendingUpdate)));
+      }
+      return card;
+    }
+    if(!window.AndroidBridge){
+      // على الموقع بس: لو فيه إصدار تطبيق جديد نعرض بانر التنزيل
+      setTimeout(()=>webCheckUpdate(false),2500);
+    }
+
     /* ============ القائمة الرئيسية ============
        زرار الرجوع (في المتصفح وفي أندرويد) بيفتح القائمة بدل ما يخرج من التطبيق.
        الطريقة: بنسيب دايمًا مدخل زيادة في تاريخ المتصفح؛ لما المستخدم يرجع بنفتح
@@ -2650,6 +2783,9 @@
         const tile=button("",()=>{closeMenu();item.fn?tabs[item.fn]():activate(item.tab)},"menu-item");
         const icon=el("span",item.icon,"mi-icon");icon.setAttribute("aria-hidden","true");
         tile.append(icon,el("b",item.label),el("small",item.note));
+        if(item.tab==="settings"&&pendingUpdate){
+          const dot=el("span","","update-badge");dot.setAttribute("aria-label","فيه تحديث جديد");tile.append(dot);
+        }
         return tile;
       }));
     }
