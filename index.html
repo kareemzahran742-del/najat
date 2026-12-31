@@ -565,7 +565,7 @@
     <span aria-hidden="true">·</span>
     <a href="https://tanzil.net" rel="noopener" target="_blank">نص القرآن من مشروع تنزيل</a>
     <span aria-hidden="true">·</span>
-    <span>الإصدار v36</span>
+    <span>الإصدار v37</span>
   </footer>
   <div id="menu" class="menu" hidden role="dialog" aria-modal="true" aria-label="القائمة الرئيسية">
     <div class="menu-head">
@@ -583,7 +583,7 @@
       <div id="menu-grid" class="menu-grid"></div>
       <div class="menu-foot">
         <p>دليلك للقرآن، وأذكارك حصنك، ودعاؤك نجاتك</p>
-        <small class="app-version">الإصدار v36</small>
+        <small class="app-version">الإصدار v37</small>
         <button id="menu-exit" type="button" hidden>إغلاق التطبيق</button>
       </div>
     </div>
@@ -2735,7 +2735,7 @@
       const card=el("div","","card");
       let version="";
       try{version=window.AndroidBridge&&window.AndroidBridge.getAppVersion?window.AndroidBridge.getAppVersion():""}catch(e){}
-      card.append(el("p",version?("إصدار التطبيق المثبت: "+version):"إصدار الموقع: v36","share-note"));
+      card.append(el("p",version?("إصدار التطبيق المثبت: "+version):"إصدار الموقع: v37","share-note"));
       const status=el("small",updateStatus||(pendingUpdate?("فيه تحديث جديد: إصدار "+(pendingUpdate.versionName||"")+"."):""),"muted");
       status.id="update-status";
       const check=button("التحقق من التحديثات",()=>{
@@ -2846,5 +2846,14 @@
     addEventListener("visibilitychange",()=>{if(!document.hidden)renderToday()});
     quran();
   </script>
+<script>
+if (!window.AndroidBridge) {
+  var gc = document.createElement('script');
+  gc.async = true;
+  gc.src = '//gc.zgo.at/count.js';
+  gc.setAttribute('data-goatcounter', 'https://najat.goatcounter.com/count');
+  document.body.appendChild(gc);
+}
+</script>
 </body>
 </html>
