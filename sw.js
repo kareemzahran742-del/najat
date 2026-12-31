@@ -1,4 +1,4 @@
-const CACHE = "najat-v33";
+const CACHE = "najat-v34";
 // قشرة التطبيق بس — نص الصفحات والسور بيتخزن وقت ما تفتحها،
 // فالتثبيت الأول بقى خفيف بدل ما ينزّل ١.٦ ميجا قبل ما يشتغل.
 const APP_SHELL = [
@@ -24,7 +24,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE && key !== "najat-audio-v1").map(key => caches.delete(key))))
       .then(() => self.clients.claim())
       .then(() => caches.open(CACHE))
       .then(cache => Promise.all(BACKGROUND.map(url => cache.match(url).then(hit => hit ? null : cache.add(url).catch(() => {})))))

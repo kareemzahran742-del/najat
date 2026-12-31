@@ -460,6 +460,34 @@
       .menu-ayah{padding:11px 12px}
       .menu-ayah p{font-size:21px}
     }
+
+    /* ===== المكتبة الصوتية ===== */
+    .lib-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .lib-card{margin-bottom:0;display:flex;flex-direction:column;gap:10px}
+    .lib-name{font-size:16.5px;color:var(--green);line-height:1.5}
+    .lib-styles{display:flex;gap:8px;margin-top:auto}
+    .lib-styles button{flex:1}
+    .lib-actions{display:flex;gap:8px;margin-bottom:12px}
+    .lib-actions button{flex:1}
+    .lib-list{padding-block:4px}
+    .lib-row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}
+    .lib-row:last-child{border-bottom:0}
+    .lib-row-play{flex:none;width:44px;height:44px;border-radius:50%;padding:0}
+    .lib-row-name{flex:1;min-width:0}
+    .lib-badge{color:var(--green);font-size:12px}
+    .lib-row-dl{flex:none;font-size:13px;padding:7px 12px}
+    .lib-playing{background:var(--highlight-bg);border-radius:10px}
+    .lib-bar{position:fixed;z-index:65;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:560px;margin:auto;padding:12px 14px;border:1px solid var(--green);border-radius:16px;background:var(--card);box-shadow:var(--shadow-toast)}
+    .lib-bar[hidden]{display:none}
+    .lib-bar-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    .lib-bar-title{color:var(--green);font-size:17px}
+    .lib-bar-sub{font-size:12.5px}
+    .lib-seek{width:100%;margin:6px 0 0;padding:0;accent-color:var(--green)}
+    .lib-times{display:block;text-align:center;font-size:12px}
+    .lib-controls{display:flex;gap:8px;justify-content:center;margin-top:6px}
+    .lib-ctl{min-width:48px}
+    .lib-play{min-width:64px}
+    @media(max-width:420px){.lib-grid{grid-template-columns:1fr 1fr;gap:9px}nav button{font-size:13px;padding-inline:1px}}
     /* ===== شاشة المصادر والترخيص ===== */
     .src{margin-bottom:12px;padding:15px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
     .src h3{margin:0 0 7px;font-size:17px;line-height:1.5;color:var(--green)}
@@ -516,6 +544,7 @@
     <button type="button" data-tab="prayer" aria-pressed="false">الصلاة</button>
     <button type="button" data-tab="adhkar" aria-pressed="false">الأذكار</button>
     <button type="button" data-tab="dua" aria-pressed="false">الأدعية</button>
+    <button type="button" data-tab="library" aria-pressed="false">المكتبة</button>
     <button type="button" data-tab="settings" aria-pressed="false">الإعدادات</button>
   </nav>
   <main id="view" class="shell" aria-live="polite"></main>
@@ -526,7 +555,7 @@
     <span aria-hidden="true">·</span>
     <a href="https://tanzil.net" rel="noopener" target="_blank">نص القرآن من مشروع تنزيل</a>
     <span aria-hidden="true">·</span>
-    <span>الإصدار v33</span>
+    <span>الإصدار v34</span>
   </footer>
   <div id="menu" class="menu" hidden role="dialog" aria-modal="true" aria-label="القائمة الرئيسية">
     <div class="menu-head">
@@ -544,7 +573,7 @@
       <div id="menu-grid" class="menu-grid"></div>
       <div class="menu-foot">
         <p>دليلك للقرآن، وأذكارك حصنك، ودعاؤك نجاتك</p>
-        <small class="app-version">الإصدار v33</small>
+        <small class="app-version">الإصدار v34</small>
         <button id="menu-exit" type="button" hidden>إغلاق التطبيق</button>
       </div>
     </div>
@@ -2230,6 +2259,290 @@
       box.append(acts);
       return box;
     }
+    /* ============ المكتبة الصوتية ============
+       تلاوات كاملة بسورها من المصحف الإلكتروني (mp3quran.net) عبر واجهته العامة:
+       بث مباشر طول ما فيه نت، وتنزيل اختياري لكل سورة للاستماع من غير نت.
+       التنزيلات بتتخزن في Cache Storage على الجهاز نفسه. */
+    const LIB_CACHE="najat-audio-v1";
+    const LIB_RECITERS=[
+      {id:"mahmoud-husary",name:"محمود خليل الحصري",murattal:"https://server13.mp3quran.net/husr/",mujawwad:"https://server13.mp3quran.net/husr/Almusshaf-Al-Mojawwad/"},
+      {id:"muhammad-minshawi",name:"محمد صديق المنشاوي",murattal:"https://server10.mp3quran.net/minsh/",mujawwad:"https://server10.mp3quran.net/minsh/Almusshaf-Al-Mojawwad/"},
+      {id:"abdulbasit-abdulsamad",name:"عبد الباسط عبد الصمد",murattal:"https://server7.mp3quran.net/basit/",mujawwad:"https://server7.mp3quran.net/basit/Almusshaf-Al-Mojawwad/"},
+      {id:"mahmoud-banna",name:"محمود علي البنا",murattal:"https://server8.mp3quran.net/bna/",mujawwad:"https://server8.mp3quran.net/bna/Almusshaf-Al-Mojawwad/"},
+      {id:"mustafa-ismail",name:"مصطفى إسماعيل",murattal:"https://server8.mp3quran.net/mustafa/",mujawwad:"https://server8.mp3quran.net/mustafa/Almusshaf-Al-Mojawwad/"},
+      {id:"muhammad-tablawi",name:"محمد الطبلاوي",murattal:"https://server12.mp3quran.net/tblawi/",mujawwad:"https://server12.mp3quran.net/tblawi/Al-Mojawwad/"},
+      {id:"maher-muaiqly",name:"ماهر المعيقلي",murattal:"https://server12.mp3quran.net/maher/",mujawwad:"https://server12.mp3quran.net/maher/Almusshaf-Al-Mojawwad/"},
+      {id:"mishary-alafasy",name:"مشاري راشد العفاسي",murattal:"https://server8.mp3quran.net/afs/",mujawwad:null},
+      {id:"abdulrahman-sudais",name:"عبد الرحمن السديس",murattal:"https://server11.mp3quran.net/sds/",mujawwad:null},
+      {id:"saud-shuraim",name:"سعود الشريم",murattal:"https://server7.mp3quran.net/shur/",mujawwad:null},
+      {id:"saad-ghamdi",name:"سعد الغامدي",murattal:"https://server7.mp3quran.net/s_gmd/",mujawwad:null},
+      {id:"yasser-dosari",name:"ياسر الدوسري",murattal:"https://server11.mp3quran.net/yasser/",mujawwad:null},
+      {id:"abubakr-shatri",name:"أبو بكر الشاطري",murattal:"https://server11.mp3quran.net/shatri/",mujawwad:null},
+      {id:"ali-hudhaifi",name:"علي الحذيفي",murattal:"https://server9.mp3quran.net/hthfi/",mujawwad:null},
+      {id:"abdullah-juhani",name:"عبد الله الجهني",murattal:"https://server13.mp3quran.net/jhn/",mujawwad:null},
+      {id:"ibrahim-akhdar",name:"إبراهيم الأخضر",murattal:"https://server6.mp3quran.net/akdr/",mujawwad:null},
+      {id:"muhammad-ayyub",name:"محمد أيوب",murattal:"https://server8.mp3quran.net/ayyub/",mujawwad:null},
+      {id:"ahmad-ajmi",name:"أحمد بن علي العجمي",murattal:"https://server10.mp3quran.net/ajm/",mujawwad:null},
+      {id:"nasser-qatami",name:"ناصر القطامي",murattal:"https://server6.mp3quran.net/qtm/",mujawwad:null},
+      {id:"fares-abbad",name:"فارس عباد",murattal:"https://server8.mp3quran.net/frs_a/",mujawwad:null}
+    ];
+    const libAudio=new Audio();
+    let libNow=null;            // {reciter,style,surah,url,blobUrl}
+    let libBar=null,libEls=null;
+    const libUrl=(reciter,style,surah)=>reciter[style]+String(surah).padStart(3,"0")+".mp3";
+    const styleName=s=>s==="mujawwad"?"المجود":"المرتل";
+    async function libCache(){try{return await caches.open(LIB_CACHE)}catch(e){return null}}
+    async function libDownloaded(url){
+      const c=await libCache();if(!c)return false;
+      try{return !!(await c.match(url))}catch(e){return false}
+    }
+    async function libDownload(url,onProgress){
+      const c=await libCache();
+      if(!c)throw new Error("no-cache");
+      const res=await fetch(url);
+      if(!res.ok)throw new Error("http-"+res.status);
+      await c.put(url,res.clone());
+      return true;
+    }
+    async function libDelete(url){
+      const c=await libCache();if(!c)return false;
+      try{return await c.delete(url)}catch(e){return false}
+    }
+    async function libUsage(){
+      const c=await libCache();let count=0,bytes=0;
+      if(c){
+        const keys=await c.keys();count=keys.length;
+        for(const k of keys){
+          try{const r=await c.match(k);const len=r&&r.headers.get("content-length");if(len)bytes+=Number(len)||0}catch(e){}
+        }
+      }
+      return {count,bytes};
+    }
+    const fmtMB=b=>b?arabic((b/1048576).toFixed(b>10485760?0:1))+" ميجا":"";
+    const fmtTime=s=>{if(!isFinite(s)||s<0)return "٠:٠٠";s=Math.floor(s);const m=Math.floor(s/60),r=s%60;return arabic(m)+":"+arabic(String(r).padStart(2,"0"))};
+
+    function libEnsureBar(){
+      if(libBar)return libBar;
+      libBar=el("div","","lib-bar");libBar.hidden=true;
+      const title=el("b","","lib-bar-title");
+      const sub=el("small","","lib-bar-sub");
+      const seek=document.createElement("input");
+      seek.type="range";seek.min="0";seek.max="1000";seek.value="0";seek.className="lib-seek";
+      seek.setAttribute("aria-label","موضع التشغيل");
+      const times=el("small","٠:٠٠ / ٠:٠٠","lib-times");
+      const prev=button("⏮",()=>libStep(-1),"lib-ctl");prev.setAttribute("aria-label","السورة السابقة");
+      const play=button("▶",()=>{if(libAudio.paused)libAudio.play().catch(()=>{});else libAudio.pause()},"lib-ctl lib-play");
+      play.setAttribute("aria-label","تشغيل أو إيقاف مؤقت");
+      const next=button("⏭",()=>libStep(1),"lib-ctl");next.setAttribute("aria-label","السورة التالية");
+      const speed=button("١×",()=>{
+        const rates=[1,1.25,1.5,0.75];
+        const i=(rates.indexOf(libAudio.playbackRate)+1)%rates.length;
+        libAudio.playbackRate=rates[i];
+        speed.textContent=arabic(String(rates[i]).replace(".", "٫"))+"×";
+      },"lib-ctl lib-speed");speed.setAttribute("aria-label","سرعة التشغيل");
+      const close=button("✕",()=>{libAudio.pause();libBar.hidden=true},"lib-ctl");
+      close.setAttribute("aria-label","إغلاق المشغل");
+      const head=el("div","","lib-bar-head");
+      const titles=el("div","","lib-bar-titles");titles.append(title,sub);
+      head.append(titles,close);
+      const controls=el("div","","lib-controls");controls.append(prev,play,next,speed);
+      libBar.append(head,seek,times,controls);
+      document.body.append(libBar);
+      libEls={title,sub,seek,times,play};
+      seek.addEventListener("input",()=>{
+        if(isFinite(libAudio.duration)&&libAudio.duration>0)
+          libAudio.currentTime=libAudio.duration*Number(seek.value)/1000;
+      });
+      libAudio.addEventListener("timeupdate",()=>{
+        if(!libEls)return;
+        const d=libAudio.duration;
+        if(isFinite(d)&&d>0&&document.activeElement!==seek)seek.value=String(Math.round(libAudio.currentTime/d*1000));
+        times.textContent=fmtTime(libAudio.currentTime)+" / "+fmtTime(d);
+      });
+      libAudio.addEventListener("play",()=>{play.textContent="⏸"});
+      libAudio.addEventListener("pause",()=>{play.textContent="▶"});
+      libAudio.addEventListener("ended",()=>libStep(1,true));
+      libAudio.addEventListener("error",()=>{
+        if(libNow&&!navigator.onLine)copyToast("مفيش نت، والسورة دي مش متنزلة على الجهاز");
+        else if(libNow)copyToast("مش قادر أشغّل التلاوة، جرّب تاني");
+      });
+      return libBar;
+    }
+    function libStep(dir,auto){
+      if(!libNow)return;
+      const n=libNow.surah+dir;
+      if(n<1||n>114){if(auto&&libBar)libBar.hidden=true;return}
+      libPlay(libNow.reciter,libNow.style,n);
+    }
+    async function libPlay(reciter,style,surah){
+      stopPlayer();stopAdhan();
+      const url=libUrl(reciter,style,surah);
+      const cached=await libDownloaded(url);
+      if(!cached&&!navigator.onLine){
+        copyToast("مفيش نت، نزّل السورة الأول عشان تسمعها من غير نت");
+        return;
+      }
+      if(libNow&&libNow.blobUrl){try{URL.revokeObjectURL(libNow.blobUrl)}catch(e){}}
+      libNow={reciter,style,surah,url,blobUrl:null};
+      libEnsureBar();libBar.hidden=false;
+      libEls.title.textContent="سورة "+SURAH_NAMES[surah-1];
+      libEls.sub.textContent=reciter.name+" • "+styleName(style)+(cached?" • متنزلة":" • بث مباشر");
+      libEls.seek.value="0";libEls.times.textContent="٠:٠٠ / ٠:٠٠";
+      let src=url;
+      if(cached){
+        try{
+          const c=await libCache();const hit=c&&await c.match(url);
+          if(hit){const blob=await hit.blob();libNow.blobUrl=URL.createObjectURL(blob);src=libNow.blobUrl}
+        }catch(e){}
+      }
+      libAudio.src=src;
+      libAudio.play().catch(()=>{if(!navigator.onLine)copyToast("مفيش نت، والسورة دي مش متنزلة على الجهاز")});
+      storage.set("lib-last",JSON.stringify({id:reciter.id,style,surah}));
+      if("mediaSession" in navigator){
+        try{
+          navigator.mediaSession.metadata=new MediaMetadata({
+            title:"سورة "+SURAH_NAMES[surah-1],
+            artist:reciter.name+" • "+styleName(style),
+            album:"نجاة — المكتبة الصوتية"
+          });
+          navigator.mediaSession.setActionHandler("previoustrack",()=>libStep(-1));
+          navigator.mediaSession.setActionHandler("nexttrack",()=>libStep(1));
+          navigator.mediaSession.setActionHandler("play",()=>libAudio.play().catch(()=>{}));
+          navigator.mediaSession.setActionHandler("pause",()=>libAudio.pause());
+        }catch(e){}
+      }
+      document.querySelectorAll(".lib-row").forEach(r=>{
+        r.classList.toggle("lib-playing",Number(r.dataset.surah)===surah&&r.dataset.reciter===reciter.id&&r.dataset.style===style);
+      });
+    }
+
+    function library(){
+      ++currentRequest;scrollTo(0,0);
+      const search=document.createElement("input");
+      search.type="search";search.placeholder="دوّر على قارئ…";search.setAttribute("aria-label","البحث عن قارئ");
+      const usage=el("p","","intro");
+      const grid=el("div","","lib-grid");
+      const render=q=>{
+        const needle=normalize(q||"");
+        const list=LIB_RECITERS.filter(r=>!needle||normalize(r.name).includes(needle));
+        grid.replaceChildren(...(list.length?list.map(reciter=>{
+          const card=el("div","","card lib-card");
+          card.append(el("b",reciter.name,"lib-name"));
+          const styles=el("div","","lib-styles");
+          for(const style of ["murattal","mujawwad"]){
+            if(reciter[style]){
+              styles.append(button(styleName(style),()=>librarySurahs(reciter,style),style==="murattal"?"primary":""));
+            }else{
+              const b=button(styleName(style),()=>copyToast("المصحف المجود مش متاح للقارئ ده من المصدر"));
+              b.disabled=true;b.title="مش متاح من المصدر";
+              styles.append(b);
+            }
+          }
+          card.append(styles);
+          return card;
+        }):[el("p","مفيش قارئ بالاسم ده","empty")]));
+      };
+      search.addEventListener("input",()=>render(search.value));
+      render("");
+      libUsage().then(u=>{
+        usage.textContent=u.count
+          ?"على جهازك "+arabic(u.count)+" سورة متنزلة"+(u.bytes?" ("+fmtMB(u.bytes)+")":"")+" بتشتغل من غير نت."
+          :"الاستماع بث مباشر طول ما فيه نت، وتقدر تنزّل أي سورة عشان تسمعها من غير نت.";
+      }).catch(()=>{usage.textContent="الاستماع بث مباشر طول ما فيه نت، وتقدر تنزّل أي سورة عشان تسمعها من غير نت."});
+      show(
+        el("h2","المكتبة الصوتية","title"),
+        el("p","مصاحف كاملة مرتلة ومجودة بأصوات كبار القراء، من المصحف الإلكتروني (mp3quran.net). اختار القارئ ونوع التلاوة.","intro"),
+        usage,search,grid
+      );
+    }
+
+    function librarySurahs(reciter,style){
+      ++currentRequest;scrollTo(0,0);
+      const search=document.createElement("input");
+      search.type="search";search.placeholder="دوّر على سورة بالاسم أو الرقم…";search.setAttribute("aria-label","البحث عن سورة");
+      const list=el("div","","card lib-list");
+      const status=el("p","","intro");
+      let downloaded=new Set();
+      const refreshDownloaded=async()=>{
+        downloaded=new Set();
+        const c=await libCache();
+        if(c){
+          const keys=await c.keys();
+          const urls=new Set(keys.map(k=>k.url));
+          for(let s=1;s<=114;s++)if(urls.has(libUrl(reciter,style,s)))downloaded.add(s);
+        }
+        status.textContent=downloaded.size
+          ?"متنزل على جهازك "+arabic(downloaded.size)+" من ١١٤ سورة من المصحف ده."
+          :"لسه ما نزّلتش سور من المصحف ده. الاستماع بث مباشر، والتنزيل للاستماع من غير نت.";
+        render(search.value);
+      };
+      const render=q=>{
+        const needle=normalize(q||"");
+        const rows=[];
+        for(let s=1;s<=114;s++){
+          const name=SURAH_NAMES[s-1];
+          if(needle&&!normalize(name).includes(needle)&&String(s)!==needle&&arabic(s)!==needle)continue;
+          const row=el("div","","lib-row");
+          row.dataset.surah=String(s);row.dataset.reciter=reciter.id;row.dataset.style=style;
+          if(libNow&&libNow.reciter.id===reciter.id&&libNow.style===style&&libNow.surah===s)row.classList.add("lib-playing");
+          const play=button("▶",()=>libPlay(reciter,style,s),"lib-row-play");
+          play.setAttribute("aria-label","تشغيل سورة "+name);
+          const label=el("span","","lib-row-name");
+          label.append(el("b",arabic(s)+". "+name));
+          if(downloaded.has(s))label.append(el("small","متنزلة — بتشتغل من غير نت","lib-badge"));
+          const url=libUrl(reciter,style,s);
+          const dl=button(downloaded.has(s)?"حذف":"تنزيل",async()=>{
+            dl.disabled=true;
+            try{
+              if(downloaded.has(s)){
+                await libDelete(url);copyToast("اتحذفت سورة "+name+" من الجهاز");
+              }else{
+                if(!navigator.onLine){copyToast("مفيش نت، التنزيل محتاج اتصال");dl.disabled=false;return}
+                dl.textContent="بينزّل…";
+                await libDownload(url);
+                copyToast("اتنزلت سورة "+name+"، هتشتغل من غير نت");
+              }
+              await refreshDownloaded();
+            }catch(e){
+              copyToast("التنزيل ما كملش، جرّب تاني");
+              dl.disabled=false;dl.textContent=downloaded.has(s)?"حذف":"تنزيل";
+            }
+          },"lib-row-dl");
+          row.append(play,label,dl);
+          rows.push(row);
+        }
+        list.replaceChildren(...(rows.length?rows:[el("p","مفيش سورة بالاسم ده","empty")]));
+      };
+      search.addEventListener("input",()=>render(search.value));
+      const back=button("→ كل القراء",()=>library());
+      const all=button("تنزيل المصحف كامل",async()=>{
+        if(!navigator.onLine){copyToast("مفيش نت، التنزيل محتاج اتصال");return}
+        const missing=[];
+        for(let s=1;s<=114;s++)if(!downloaded.has(s))missing.push(s);
+        if(!missing.length){copyToast("المصحف كله متنزل على جهازك خلاص");return}
+        if(!confirm("تنزيل "+missing.length+" سورة ممكن ياخد مساحة كبيرة (مئات الميجا) ووقت على حسب النت. تكمل؟"))return;
+        all.disabled=true;
+        let done=0,failed=0;
+        for(const s of missing){
+          try{await libDownload(libUrl(reciter,style,s));done++}
+          catch(e){failed++}
+          all.textContent="بينزّل… "+arabic(done+failed)+" من "+arabic(missing.length);
+          if(done%10===0)await refreshDownloaded();
+        }
+        all.disabled=false;all.textContent="تنزيل المصحف كامل";
+        await refreshDownloaded();
+        copyToast(failed?"خلص التنزيل بس "+arabic(failed)+" سورة ما كملتش":"اتنزل المصحف كامل، بيشتغل من غير نت");
+      },"primary");
+      const actions=el("div","","lib-actions");actions.append(back,all);
+      show(
+        el("h2",reciter.name+" — "+styleName(style),"title"),
+        el("p","حفص عن عاصم • ١١٤ سورة • المصدر: المصحف الإلكتروني mp3quran.net","intro"),
+        status,actions,search,list
+      );
+      render("");
+      refreshDownloaded().catch(()=>{});
+    }
+
     function sources(){
       ++currentRequest;stopAll();scrollTo(0,0);
       document.querySelectorAll("nav button").forEach(t=>t.setAttribute("aria-pressed","false"));
@@ -2262,6 +2575,12 @@
           "تسجيلات القراء المذكورين في الإعدادات، وبتتحمّل وقت التشغيل.",
           {text:"المصدر: ",url:"https://cdn.islamic.network",urlText:"cdn.islamic.network"}
         ]),
+        srcBlock("المكتبة الصوتية",[
+          "المصاحف المرتلة والمجودة في تاب المكتبة الصوتية بتتبث مباشرة من المصحف الإلكتروني، وتنزيل أي سورة بيخزنها على جهازك بس للاستماع من غير نت.",
+          {text:"المصدر: ",url:"https://www.mp3quran.net",urlText:"mp3quran.net"},
+          {text:"واجهة البرمجة العامة: ",url:"https://docs.mp3quran.net",urlText:"docs.mp3quran.net"},
+          "اتراجعت كمان مصادر زي القرآن حياة (quranhayat.com) والسجدة، والمكتبة معتمدة على المصحف الإلكتروني لأنه المصدر اللي بيتيح بثًا مباشرًا موثقًا للقراء دول."
+        ]),
         srcBlock("أصوات الأذان",[
           "أربعة تسجيلات متضمّنة في التطبيق نفسه فمش بتحتاج نت، واتحوّلت لـMP3 أحادي القناة لتقليل الحجم، والصوت نفسه زي ما هو.",
           {text:"المسجد النبوي: تسجيل ejaz215 على ويكيميديا كومنز · ",url:"https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg",urlText:"صفحة الملف"},
@@ -2281,7 +2600,7 @@
       );
     }
 
-    const tabs={quran,prayer,adhkar,dua,settings,sources};
+    const tabs={quran,prayer,adhkar,dua,library,settings,sources};
     function activate(name){const tab=$(`nav button[data-tab="${name}"]`);if(tab)tab.click()}
     document.querySelectorAll("nav button").forEach(tab=>{
       tab.onclick=()=>{
@@ -2306,6 +2625,7 @@
       {tab:"prayer",label:"الصلاة",note:"المواقيت والأذان",icon:"ص"},
       {tab:"adhkar",label:"الأذكار",note:"العدّاد اليومي",icon:"ذ"},
       {tab:"dua",label:"الأدعية",note:"أدعية بالموضوع",icon:"د"},
+      {tab:"library",label:"المكتبة الصوتية",note:"مصاحف مرتلة ومجودة",icon:"🎧"},
       {tab:"settings",label:"الإعدادات",note:"القارئ والخط والمشاركة",icon:"⚙"},
       {fn:"sources",label:"المصادر والترخيص",note:"النص والتفسير والرخصة",icon:"©"}
     ];
