@@ -555,7 +555,7 @@
     <span aria-hidden="true">·</span>
     <a href="https://tanzil.net" rel="noopener" target="_blank">نص القرآن من مشروع تنزيل</a>
     <span aria-hidden="true">·</span>
-    <span>الإصدار v34</span>
+    <span>الإصدار v35</span>
   </footer>
   <div id="menu" class="menu" hidden role="dialog" aria-modal="true" aria-label="القائمة الرئيسية">
     <div class="menu-head">
@@ -573,7 +573,7 @@
       <div id="menu-grid" class="menu-grid"></div>
       <div class="menu-foot">
         <p>دليلك للقرآن، وأذكارك حصنك، ودعاؤك نجاتك</p>
-        <small class="app-version">الإصدار v34</small>
+        <small class="app-version">الإصدار v35</small>
         <button id="menu-exit" type="button" hidden>إغلاق التطبيق</button>
       </div>
     </div>
@@ -2056,7 +2056,21 @@
       },{hideLabel:true}));
       const next=el("small","","");
       next.id="reminder-next";
-      card.append(head,body,next,el("p","ذكر مختلف كل مرة، وبيوصلك إشعار برا التطبيق حتى وهو مقفول (لازم تسمح بالإشعارات). على المتصفح الإشعار بيوصلك طول ما المتصفح شغال أو الموقع مثبّت على الشاشة الرئيسية، ومش مضمون لو المتصفح مقفول خالص. ساعات الهدوء من ١١ بالليل لـ٦ الصبح مفيش فيها إشعارات.","reminder-note"));
+      const testBtn=button("اختبار التذكير دلوقتي",()=>{
+        if(window.AndroidBridge&&window.AndroidBridge.testDhikrReminder){
+          try{window.AndroidBridge.testDhikrReminder()}catch(e){}
+          showReminderToast("بعتنا إشعار اختبار، بص على شريط الإشعارات فوق. لو موصلش، اتأكد إن إشعارات نجاة مفعّلة من إعدادات الموبايل.");
+        }else{
+          askNotify();fireAdhkarReminder();
+        }
+      },"");
+      const permBtn=button("إعدادات الأذونات والبطارية",()=>{
+        if(window.AndroidBridge&&window.AndroidBridge.openPermissions){try{window.AndroidBridge.openPermissions()}catch(e){}}
+      },"");
+      const btnRow=el("div","","counter-actions adhkar-actions");
+      btnRow.append(testBtn);
+      if(window.AndroidBridge)btnRow.append(permBtn);
+      card.append(head,body,next,btnRow,el("p","على موبايلات شاومي وريدمي: لو التذكير مش بييجي والتطبيق مقفول، فعّل لنجاة «التشغيل التلقائي» وخلي البطارية «بدون قيود» من إعدادات التطبيقات، واتأكد إن الإشعارات مفعّلة. دوس «اختبار التذكير دلوقتي» عشان تتأكد فورًا.","reminder-note"),el("p","ذكر مختلف كل مرة، وبيوصلك إشعار برا التطبيق حتى وهو مقفول (لازم تسمح بالإشعارات). على المتصفح الإشعار بيوصلك طول ما المتصفح شغال أو الموقع مثبّت على الشاشة الرئيسية، ومش مضمون لو المتصفح مقفول خالص. ساعات الهدوء من ١١ بالليل لـ٦ الصبح مفيش فيها إشعارات.","reminder-note"));
       return card;
     }
     if(!window.__najatReminder){
