@@ -24,3 +24,8 @@ and a -4 dB level adjustment on the "beautiful" recording to match the others).
 - Recording: "The Adhan - Muslim Call to Prayer - Aaqib Azeez", recited by **Aaqib Azeez**, recorded by **Atcovi**, via Wikimedia Commons
 - Source: https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3
 - License: CC0 1.0 Universal (public domain dedication) — https://creativecommons.org/publicdomain/zero/1.0/
+
+## Audio library (المكتبة الصوتية)
+- Full-surah murattal/mujawwad recitations are streamed (and optionally downloaded by the user to their own device) from **المصحف الإلكتروني — mp3quran.net**, via its public API: https://docs.mp3quran.net
+- Reciters included: الحصري، المنشاوي، عبد الباسط عبد الصمد، محمود علي البنا، مصطفى إسماعيل، محمد الطبلاوي، ماهر المعيقلي (murattal + mujawwad where listed), and العفاسي، السديس، الشريم، سعد الغامدي، ياسر الدوسري، أبو بكر الشاطري، علي الحذيفي، عبد الله الجهني، إبراهيم الأخضر، محمد أيوب، أحمد العجمي، ناصر القطامي، فارس عباد (murattal). All Hafs an Asim, complete 114 surahs, verified 2026-12-31.
+- Also reviewed: القرآن حياة (quranhayat.com) and السجدة/assabile-style sources; no public streaming API was found for them, so the library relies on mp3quran.net's documented public endpoints.
