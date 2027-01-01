@@ -565,7 +565,7 @@
     <span aria-hidden="true">·</span>
     <a href="https://tanzil.net" rel="noopener" target="_blank">نص القرآن من مشروع تنزيل</a>
     <span aria-hidden="true">·</span>
-    <span>الإصدار v37</span>
+    <span>الإصدار v38</span>
   </footer>
   <div id="menu" class="menu" hidden role="dialog" aria-modal="true" aria-label="القائمة الرئيسية">
     <div class="menu-head">
@@ -583,7 +583,7 @@
       <div id="menu-grid" class="menu-grid"></div>
       <div class="menu-foot">
         <p>دليلك للقرآن، وأذكارك حصنك، ودعاؤك نجاتك</p>
-        <small class="app-version">الإصدار v37</small>
+        <small class="app-version">الإصدار v38</small>
         <button id="menu-exit" type="button" hidden>إغلاق التطبيق</button>
       </div>
     </div>
@@ -2735,27 +2735,23 @@
       const card=el("div","","card");
       let version="";
       try{version=window.AndroidBridge&&window.AndroidBridge.getAppVersion?window.AndroidBridge.getAppVersion():""}catch(e){}
-      card.append(el("p",version?("إصدار التطبيق المثبت: "+version):"إصدار الموقع: v37","share-note"));
+      card.append(el("p",version?("إصدار التطبيق المثبت: "+version):"إصدار الموقع: v38","share-note"));
       const status=el("small",updateStatus||(pendingUpdate?("فيه تحديث جديد: إصدار "+(pendingUpdate.versionName||"")+"."):""),"muted");
       status.id="update-status";
       const check=button("التحقق من التحديثات",()=>{
         updateStatus="بنتحقق من التحديثات…";status.textContent=updateStatus;
         if(window.AndroidBridge&&window.AndroidBridge.checkForUpdates){
           try{window.AndroidBridge.checkForUpdates()}catch(e){}
-        }else{
-          webCheckUpdate(true);
         }
       },"primary");
-      card.append(check,status);
+      if(window.AndroidBridge)card.append(check);
+      card.append(status);
       if(pendingUpdate){
         card.append(button("تنزيل التحديث "+(pendingUpdate.versionName||""),()=>showUpdateBanner(pendingUpdate)));
       }
       return card;
     }
-    if(!window.AndroidBridge){
-      // على الموقع بس: لو فيه إصدار تطبيق جديد نعرض بانر التنزيل
-      setTimeout(()=>webCheckUpdate(false),2500);
-    }
+    // إشعار التحديثات في التطبيق بس، الموقع ما يعرضش بانر تحديث.
 
     /* ============ القائمة الرئيسية ============
        زرار الرجوع (في المتصفح وفي أندرويد) بيفتح القائمة بدل ما يخرج من التطبيق.
